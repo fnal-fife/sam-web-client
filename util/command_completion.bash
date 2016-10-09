@@ -1,8 +1,12 @@
+
+if [ "$BASH" ]; then
+if [[ $- == *i* ]]; then
+
 _samweb_completion() {
-    local c cmd_seen cur cmds cmd_seen
+    local c cmd_seen cur cmds
     COMPREPLY=()
-    cur="${COMP_WORDS[COMP_CWORD]}"
-    cmds=$(samweb list-cli-commands) 2> /dev/null
+    cur="${2}"
+    cmds=$(samweb list-cli-commands 2> /dev/null)
     cmd_seen=0
     # check to see if we've found a sub-command yet
     for c in ${COMP_WORDS[@]}; do
@@ -33,3 +37,6 @@ _samweb_completion() {
 }
 
 complete -F _samweb_completion samweb
+
+fi
+fi

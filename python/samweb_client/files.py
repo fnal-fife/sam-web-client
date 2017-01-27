@@ -162,7 +162,7 @@ def listFilesAndLocations(samweb, filter_path=None, dimensions=None, defname=Non
                     if checksums:
                         if fields[-1]: fields[-1] = fields[-1].split(';')
                         else: fields[-1] = []
-                    yield tuple(*fields)
+                    yield tuple(fields)
         output = _format_output()
     else:
         output = ifilter( None, (l.strip() for l in result.iter_lines()) )

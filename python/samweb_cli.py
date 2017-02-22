@@ -987,6 +987,7 @@ class modifyUserCmd(CmdBase):
     options = ( 'email=',
             ('groups=', "Set the user's groups to this comma separated list"),
             ('addgroups=', "Add the comma separated list of groups to the user"),
+            ('removegroups=', "Remove the comma separated list of groups from the user"),
             'status=',
             ( "addgridsubject=", "A grid subject to add to the user"),
             ( "removegridsubject=", "A grid subject to remove from the user"),
@@ -1005,11 +1006,15 @@ class modifyUserCmd(CmdBase):
             args['groups'] = options.groups.split(',')
         if options.addgroups:
             args['addgroups'] = options.addgroups.split(',')
+        if options.removegroups:
+            args['removegroups'] = options.removegroups.split(',')
         if options.addgridsubject:
             args["addgridsubject"] = options.addgridsubject
         if options.removegridsubject:
             args["removegridsubject"] = options.removegridsubject
         self.samweb.modifyUser(username, **args)
+        if not args:
+            raise CmdError("No actions given to modify user")
         print "User '%s' has been updated" % username
 
 

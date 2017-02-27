@@ -1,3 +1,27 @@
+v2_1:
+
+New verify-file-checksum command which will compare a local file against the checksum in the database. Supports sha512, sha256, sha1, md5, adler32 and enstore checksums
+New list-file-locations command which gets all files and their locations either in a given dataset, a dimension query, or matching a location prefix
+Add --expand-query option to list-files to dump the equivalent query after expansions and rewriting
+Add --basic option to get-metadata; this returns a limited subset of the metadata (name, id, create date and user, size, checksum) so should be faster
+Experimental bash completion script in util/command_completion.bash . Source it and command completion should work with the subcommand names.
+
+API changes:
+New samweb.verifyFileChecksum() function
+New samweb.listFilesAndLocations() function
+New samweb.expandDims() function
+New samweb.modifyMetadata() function for updating the metadata of muliple files in one operation
+samweb.getMetadata*() functions gain a basic=boolean argument
+New samweb.getMetadataIterator() and samweb.locateFilesIterator() API functions; these provide a more efficient way of looping through a large list of file names to get metadata or locations
+
+Other changes and fixes:
+
+HTTP compression is now enabled for some operations. This may improve performance over slow/high latency links when returning large responses. (If you used the python requests library with earlier versions then compression was already used.)
+
+Bug #11034: create-definition shouldn't send user name unless it's specifically set
+Bug #13740: With python 2.7.9+, if X509_USER_PROXY is set to an invalid value, initializing the client object fails even when SSL isn't being used
+Feature #15628: Add remove groups ability to modify-user
+
 v2_0:
 
 The file-checksum command now prints the new format checksum instead of the legacy

@@ -12,7 +12,7 @@ pyc: clean
 
 .PHONY : dist
 dist: all
-	tar -czf dist.tar.gz bin python ups
+	tar -czf dist.tar.gz LICENSE RELEASE_NOTES bin python util ups
 	@if ! git diff-index --quiet HEAD; then echo "Warning! Uncommitted changes in working directory"; false; \
 	elif ! git describe --tags --exact-match >& /dev/null; then echo "Warning! Tarball represents untagged version"; false; fi;
 

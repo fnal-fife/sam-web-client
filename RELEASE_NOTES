@@ -21,6 +21,7 @@ HTTP compression is now enabled for some operations. This may improve performanc
 Bug #11034: create-definition shouldn't send user name unless it's specifically set
 Bug #13740: With python 2.7.9+, if X509_USER_PROXY is set to an invalid value, initializing the client object fails even when SSL isn't being used
 Feature #15628: Add remove groups ability to modify-user
+Feature #15678: If SAM_EXPERIMENT is not set, but EXPERIMENT is then use the latter
 
 v2_0:
 

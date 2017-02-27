@@ -1083,7 +1083,7 @@ def main(args=None):
     parser.disable_interspersed_args()
     parser.add_option('--help-commands', action="callback", callback=_list_commands, help="list available commands")
     base_options = optparse.OptionGroup(parser, "Base options")
-    base_options.add_option('-e','--experiment',dest='experiment', help='use this experiment server. If not set, defaults to $SAM_EXPERIMENT.')
+    base_options.add_option('-e','--experiment',dest='experiment', help='use this experiment server. If not set, defaults to $SAM_EXPERIMENT if set, else $EXPERIMENT.')
     base_options.add_option('--dev', action="store_true", dest='devel', default=False, help='use development server')
     base_options.add_option('-s','--secure', action="store_true", dest='secure', default=False, help='always use secure (SSL) mode')
     base_options.add_option('--cert', dest='cert', help='x509 certificate for authentication. If not specified, use $X509_USER_PROXY, $X509_USER_CERT/$X509_USER_KEY or standard grid proxy location')
@@ -1192,7 +1192,7 @@ def main(args=None):
     try:
         return command.run(cmdoptions, args)
     except ExperimentNotDefined:
-        print>>sys.stderr, "Experiment name is not defined. Use -e/--experiment command line option or set SAM_EXPERIMENT environment variable."
+        print>>sys.stderr, "Experiment name is not defined. Use -e/--experiment command line option or set SAM_EXPERIMENT or EXPERIMENT environment variable."
         return 3
     except (ArgumentError, CmdError), ex:
         print>>sys.stderr, unicode(ex)

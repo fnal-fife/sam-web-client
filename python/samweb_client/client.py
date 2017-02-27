@@ -31,7 +31,7 @@ def get_version():
     return _version
 
 class SAMWebClient(object):
-    _experiment = os.environ.get('SAM_EXPERIMENT')
+    _experiment = os.environ.get('SAM_EXPERIMENT') or os.environ.get('EXPERIMENT')
     _host = os.environ.get('SAM_WEB_HOST') or 'samweb.fnal.gov'
     _port = os.environ.get('SAM_WEB_PORT') or '8480'
     _sslport = os.environ.get('SAM_WEB_SSL_PORT') or '8483'

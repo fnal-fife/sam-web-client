@@ -125,7 +125,7 @@ class RequestsHTTPClient(SAMWebHTTPClient):
                         # For any 400 error, don't bother retrying
                         raise exc
             except requests.exceptions.SSLError, ex:
-                errmsg = str(ex.message)
+                errmsg = str(ex)
                 raise self.make_ssl_error(errmsg)
             except requests.exceptions.Timeout, ex:
                 errmsg = "%s: Timed out waiting for response" % (url,)

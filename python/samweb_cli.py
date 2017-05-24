@@ -104,7 +104,7 @@ class listFileLocationsCmd(CmdBase):
     name = "list-file-locations"
     description = "List locations and files matching a query"
     options = [ ("dimensions=", "Dimension query"), ("defname=", "Definition name"), ("filter-path=", "Comma separated list of path prefixes to filter on"),
-                ("checksums", "Include checksums in output"), "schema=", "File access url schema"]
+                ("checksums", "Include checksums in output"), ("schema=", "File access url schema")]
     cmdgroup = 'datafiles'
     def run(self, options, args):
         if options.filter_path:

@@ -1,16 +1,8 @@
-#! /usr/bin/python -ES
+#! /bin/bash
 
+# trampoline script to fix up the environment before executing python
 
-if __name__ == '__main__':
-    try:
-        import os,sys
-        # fix up path to find the code
-        ourpath = sys.path[0]
-        sys.path.insert(0, os.path.normpath(os.path.join(ourpath, '../python')))
+unset LD_LIBRARY_PATH
+unset LD_PRELOAD
 
-        import samweb_cli
-
-        sys.exit(samweb_cli.main())
-    except KeyboardInterrupt:
-        sys.exit(130)
-
+exec /usr/bin/python2 -ES "$(dirname "${BASH_SOURCE[0]}")/samweb.py"

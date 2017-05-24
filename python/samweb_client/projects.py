@@ -318,7 +318,10 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
 
 @samweb_method
 def prestageDataset(samweb, projectname=None, defname=None, snapshot_id=None, maxFiles=0, station=None, deliveryLocation=None, node=None, nparallel=1):
-    """ Prestage the given dataset. This is really the same as run-project with names set appropriately """
+    """ Prestage the given dataset. This is really the same as run-project with names set appropriately.
+
+Prestaging is not complete until the command exits, so it must continue to run until then.
+    """
 
     if nparallel is None or nparallel < 2: nparallel = 1
 

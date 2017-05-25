@@ -5,4 +5,4 @@
 unset LD_LIBRARY_PATH
 unset LD_PRELOAD
 
-exec /usr/bin/python2 -ES "$(dirname "${BASH_SOURCE[0]}")/samweb.py"
+exec /usr/bin/python2 -ES "$(dirname "${BASH_SOURCE[0]}")/samweb.py" "$@"

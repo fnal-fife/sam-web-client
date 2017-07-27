@@ -261,7 +261,10 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
                 err_response = Response(x, logger=self._logger)
                 if 201 <= x.code <= 299:
                     return err_response
-                if x.headers.get('Content-Type') == 'application/json':
+                if x.code == 403 and self._cert is None:
+                    from samweb_client import NoAuthorizationCredentials
+                    raise NoAuthorizationCredentials(method, url)
+                elif x.headers.get('Content-Type') == 'application/json':
                     err = err_response.json()
                     errmsg = err['message']
                     errtype = err['error']

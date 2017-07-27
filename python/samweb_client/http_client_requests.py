@@ -110,7 +110,10 @@ class RequestsHTTPClient(SAMWebHTTPClient):
                     return _wrap_response(response, stream)
                 else:
                     # something went wrong
-                    if 'application/json' in response.headers['Content-Type']:
+                    if response.status_code == 403 and self._cert is None:
+                        from samweb_client import NoAuthorizationCredentials
+                        raise NoAuthorizationCredentials(method, url)
+                    elif 'application/json' in response.headers['Content-Type']:
                         jsonerr = response.json()
                         errmsg = jsonerr['message']
                         errtype = jsonerr['error']

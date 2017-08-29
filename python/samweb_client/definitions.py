@@ -102,3 +102,26 @@ def takeSnapshot(samweb, defname, group=None):
     result = samweb.postURL('/definitions/name/%s/snapshot?format=plain' % escape_url_component(defname), {"group":group}, secure=True)
     return int(result.text.rstrip())
 
+@samweb_method
+def snapshotInfo(samweb, defname=None, snapshot_id=None, as_text=False):
+    """ Get info on either the most recent snapshot for a definition
+    or a specific snapshot id
+    arguments:
+        defname: definition name (default None)
+        snapshot_id: snapshot_id (default None)
+        as_text: return the result as human readable string (default False)
+    """
+    if as_text:
+        fmt='plain'
+    else:
+        fmt='json'
+
+    if snapshot_id is not None:
+        result = samweb.getURL('/definitions/snapshots/id/%d' % snapshot_id, {'format': fmt})
+    else:
+        result = samweb.getURL('/definitions/name/%s/snapshot' % escape_url_component(defname), {'format': fmt})
+
+    if as_text:
+        return result.text.rstrip()
+    else:
+        return result.json()

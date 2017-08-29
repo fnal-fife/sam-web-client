@@ -501,6 +501,20 @@ class takeSnapshotCmd(CmdBase):
         snap_id = self.samweb.takeSnapshot(args[0], group=options.group)
         print snap_id
 
+class snapshotInfoCmd(CmdBase):
+    name = 'snapshot-info'
+    description = 'Get information on a snapshot id or the current snapshot for a definition'
+    options = ["defname=", "snapshot_id=int"]
+    cmdgroup = 'definitions'
+
+    def run(self, options, args):
+        if options.defname is None and options.snapshot_id is None:
+            raise CmdError("Must specify only one of defname and snapshot_id")
+        args = { 'as_text' : True }
+        if options.snapshot_id is not None: args['snapshot_id'] = options.snapshot_id
+        else: args['defname'] = options.defname
+        print self.samweb.snapshotInfo(**args)
+
 class listProjectCmd(CmdBase):
     name = "list-projects"
     description = "List projects by various query parameters"

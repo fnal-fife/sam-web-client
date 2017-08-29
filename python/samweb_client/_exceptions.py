@@ -2,6 +2,8 @@
 
 import threading
 
+__name__ = __package__ + '.exceptions'
+
 class Error(Exception):
   pass
 

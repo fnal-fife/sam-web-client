@@ -116,15 +116,7 @@ class _Exceptions(object):
             self.lock.release()
 
     def _makeClass(self, exctype, basecls):
-        # backwards compatibilty hack is needed here, because in old versions
-        # of python Exception is an old style class, and the subclass needs to be created
-        # in a different way
-        if type(basecls) == type:
-            classgen = type
-        else:
-            import new
-            classgen = new.classobj
-        return classgen(exctype, (basecls,), dict())
+        cls = type(exctype, (basecls,), dict())
 
     def makeHTTPError(self, method, url, code, msg, exctype=None):
         ''' Make a new error object. If the exctype is given but there is no existing

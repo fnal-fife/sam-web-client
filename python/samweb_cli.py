@@ -492,13 +492,19 @@ class takeSnapshotCmd(CmdBase):
     name = "take-snapshot"
     description = "Take a snapshot of an existing dataset definition"
     args = "<dataset definition>"
-    options = ["group=",]
+    options = ["group=", ("max-age=int", "Only make the snapshot if the existing snapshot has been evaluated more recently than this (in seconds)"),
+            ("no-empty", "Refuse to create an empty snapshot" )]
     cmdgroup = 'definitions'
 
     def run(self, options, args):
         if len(args) != 1:
             raise CmdError("Argument should be exactly one definition name")
-        snap_id = self.samweb.takeSnapshot(args[0], group=options.group)
+        kwargs = {"group" : options.group}
+        if options.max_age is not None:
+            kwargs['max_age'] = options.max_age
+        if options.no_empty:
+            kwargs['allow_empty'] = False
+        snap_id = self.samweb.takeSnapshot(args[0], **kwargs)
         print snap_id
 
 class snapshotInfoCmd(CmdBase):

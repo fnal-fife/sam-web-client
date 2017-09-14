@@ -118,7 +118,7 @@ class _Exceptions(object):
             self.lock.release()
 
     def _makeClass(self, exctype, basecls):
-        cls = type(exctype, (basecls,), dict())
+        return type(exctype, (basecls,), dict())
 
     def makeHTTPError(self, method, url, code, msg, exctype=None):
         ''' Make a new error object. If the exctype is given but there is no existing

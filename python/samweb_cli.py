@@ -492,27 +492,49 @@ class takeSnapshotCmd(CmdBase):
     name = "take-snapshot"
     description = "Take a snapshot of an existing dataset definition"
     args = "<dataset definition>"
-    options = ["group=",]
+    options = ["group=", ("max-age=int", "Only make the snapshot if the existing snapshot has been evaluated more recently than this (in seconds)"),
+            ("no-empty", "Refuse to create an empty snapshot" )]
     cmdgroup = 'definitions'
 
     def run(self, options, args):
         if len(args) != 1:
             raise CmdError("Argument should be exactly one definition name")
-        snap_id = self.samweb.takeSnapshot(args[0], group=options.group)
+        kwargs = {"group" : options.group}
+        if options.max_age is not None:
+            kwargs['max_age'] = options.max_age
+        if options.no_empty:
+            kwargs['allow_empty'] = False
+        snap_id = self.samweb.takeSnapshot(args[0], **kwargs)
         print snap_id
+
+class snapshotInfoCmd(CmdBase):
+    name = 'snapshot-info'
+    description = 'Get information on a snapshot id or the current snapshot for a definition'
+    options = ["defname=", "snapshot-id=int"]
+    cmdgroup = 'definitions'
+
+    def run(self, options, args):
+        if options.defname is None and options.snapshot_id is None:
+            raise CmdError("Must specify only one of defname and snapshot_id")
+        args = { 'as_text' : True }
+        if options.snapshot_id is not None: args['snapshot_id'] = options.snapshot_id
+        else: args['defname'] = options.defname
+        print self.samweb.snapshotInfo(**args)
 
 class listProjectCmd(CmdBase):
     name = "list-projects"
     description = "List projects by various query parameters"
-    options = ['name=','user=','group=','defname=','snapshot_id=', 'started_before=','started_after=','ended_before=','ended_after=',]
+    options = ['name=','user=','group=','defname=','snapshot-id=int', 'started-before=',
+            'started-after=', 'ended-before=', 'ended-after=', 'state=', 'station=']
     cmdgroup = 'projects'
 
     def run(self, options, args):
         if len(args) > 0:
             raise CmdError("Invalid arguments")
         queryargs = {}
+        print self.options
         for o in self.options:
-            paramname = o[:-1]
+            paramname = o[:o.find('=')].replace('-','_')
             value = getattr(options, paramname)
             if value: queryargs[paramname] = value
 
@@ -522,7 +544,7 @@ class listProjectCmd(CmdBase):
 class startProjectCmd(CmdBase):
     name = "start-project"
     description = "Start a new project"
-    options = [ "defname=", "snapshot_id=int", "group=", "station=" ]
+    options = [ "defname=", "snapshot-id=int", "group=", "station=" ]
     args = "[project name]"
     cmdgroup = 'projects'
 
@@ -755,7 +777,7 @@ class runProjectCmd(CmdBase):
     name = 'run-project'
     description = """Run a project"""
     cmdgroup = 'projects'
-    options = ['defname=','snapshot_id=int','max-files=int', 'station=',
+    options = ['defname=','snapshot-id=int','max-files=int', 'station=',
             ("name=", "Project name"),
             ("schemas=", "Comma separated list of url schemas this process prefers to receive"),
             ("parallel=int", "Number of parallel processes to run"),
@@ -790,7 +812,7 @@ class prestageDatasetCmd(CmdBase):
     name = 'prestage-dataset'
     description = """Prestage a dataset"""
     cmdgroup = 'projects'
-    options = ['defname=','snapshot_id=int','max-files=int', 'station=',
+    options = ['defname=','snapshot-id=int','max-files=int', 'station=',
             ("name=", "Project name"),
             ("parallel=int", "Number of parallel processes to run"),
             ("delivery-location=", "Location to which the files should be delivered (defaults to the same as the node option)"),
@@ -1149,6 +1171,10 @@ def main(args=None):
         attribs["dest"] = optname.replace('-','_')
 
         cmd_options.add_option('--%s' % optname, **attribs)
+        if '-' in optname:
+            # make it work with underscored names too
+            attribs['help'] = optparse.SUPPRESS_HELP
+            cmd_options.add_option('--%s' % optname.replace('-','_'), **attribs)
 
     command.addOptions(cmd_options)
     parser.add_option_group(cmd_options)

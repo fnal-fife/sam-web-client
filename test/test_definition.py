@@ -24,6 +24,15 @@ class TestDefinition(testbase.SamdevTest):
         output = self.samweb.takeSnapshot(defname)
         self.assertEquals(int(output),1)
 
+    def test_snapshot_info(self):
+        info = self.samweb.snapshotInfo(snapshot_id=1)
+        self.assertEquals(info['snapshot_id'], 1)
+        self.assertEquals(info['defname'], defname)
+
+        info = self.samweb.snapshotInfo(defname=defname)
+        self.assertEquals(info['snapshot_id'], 1)
+        self.assertEquals(info['defname'], defname)
+
     def test_create_rename_delete_definition(self):
 
         defname = 'samweb_client_test_def_%s_%d' % (os.getpid(), int(time.time()))

@@ -16,6 +16,7 @@ class SAMWebTest(unittest.TestCase):
 
     def setUp(self):
         self.samweb = samweb_client.SAMWebClient(experiment=self.experiment)
+        self.samweb.verbose = True
 
 class SamdevTest(SAMWebTest):
     experiment = 'samdev'

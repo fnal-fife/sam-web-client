@@ -3,13 +3,7 @@ import os, pwd
 
 # Get a json library if available. Try the standard library if available;
 # simplejson if that's available, else fall back to old (py2.4 compatible simplejson)
-try:
-    import json
-except ImportError:
-    try:
-        import simplejson as json
-    except ImportError:
-        import simplejson_209 as json
+import json
 
 def convert_from_unicode(input):
     """ convert an object structure (specifically those returned via json

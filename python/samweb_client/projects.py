@@ -226,7 +226,7 @@ def setProcessStatus(samweb, status, projectnameorurl, processid=None, process_d
 
 @samweb_method
 def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callback=None,
-        deliveryLocation=None, node=None, station=None, maxFiles=0, schemas=None,
+        deliveryLocation=None, node=None, station=None, maxFiles=0, schemas=None, group=None,
         application=('runproject','runproject',get_version()), nparallel=1, quiet=False ):
     """ Run a project
 
@@ -261,7 +261,7 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
         import sys
         write=sys.stdout.write
 
-    project = samweb.startProject(projectname, defname=defname, snapshot_id=snapshot_id, station=station)
+    project = samweb.startProject(projectname, defname=defname, snapshot_id=snapshot_id, station=station, group=group)
     write("Started project %s\n" % projectname)
 
     projecturl = project['projectURL']
@@ -278,7 +278,7 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
     def runProcess():
         cpid = samweb.startProcess(projecturl, appFamily, appName, appVersion, deliveryLocation, node=node, description=process_description, maxFiles=maxFiles, schemas=schemas)
         write("Started consumer processs ID %s\n" % (cpid,))
-        if nparallel > 1: 
+        if nparallel > 1:
             threading.currentThread().setName('CPID-%s' % cpid)
             log_prefix = '%s: ' % threading.currentThread().getName()
         else: log_prefix=''
@@ -344,4 +344,3 @@ Prestaging is not complete until the command exits, so it must continue to run u
     samweb.runProject(projectname=projectname, defname=defname, snapshot_id=snapshot_id,
             application=('prestage','prestage',get_version()), callback=prestage, maxFiles=maxFiles,
             station=station, deliveryLocation=deliveryLocation, node=node, nparallel=nparallel)
-

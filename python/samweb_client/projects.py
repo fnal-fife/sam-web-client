@@ -252,7 +252,7 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
         callback = _print
     if not projectname:
         if defname:
-            projectname = samweb.makeProjectName(defname)
+            projectname = samweb.makeProjectName(defname.rsplit(':',1)[0])
         elif snapshot_id:
             projectname = samweb.makeProjectName('snapshot_id_%d' % snapshot_id)
     if quiet:
@@ -337,7 +337,7 @@ Prestaging is not complete until the command exits, so it must continue to run u
     if not projectname:
         projectname = 'prestage'
         if defname:
-            projectname = samweb.makeProjectName('%s_%s' % (defname, projectname))
+            projectname = samweb.makeProjectName('%s_%s' % (defname.rsplit(';',1)[0], projectname))
         elif snapshot_id:
             projectname = samweb.makeProjectName('snapshot_id_%d_%s' % (snapshot_id, projectname))
 

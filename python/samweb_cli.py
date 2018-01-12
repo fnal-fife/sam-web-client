@@ -989,6 +989,18 @@ class listUsersCmd(CmdBase):
         for user in self.samweb.listUsers():
             print(user)
 
+class listUsersByGroup(CmdBase):
+    name = 'list-users-by-group'
+    description = 'List users of the specified role'
+    args = "<group name>"
+    def run(self, options, args):
+        try:
+            group, = args
+        except ValueError:
+            raise CmdError("Invalid argument: must specify group name")
+        for user in self.samweb.listUsersByGroup(group):
+            print(user)
+
 class describeUserCmd(CmdBase):
     name = 'describe-user'
     description = 'List user information'

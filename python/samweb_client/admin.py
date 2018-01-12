@@ -19,6 +19,11 @@ def listUsers(samweb):
     return convert_from_unicode(result.json())
 
 @samweb_method
+def listUsersByGroup(samweb, group):
+    result = samweb.getURL('/values/groups/%s' % escape_url_path(group))
+    return convert_from_unicode(result.json())
+
+@samweb_method
 def _describeUser(samweb, username, format=None):
     params = {}
     if format:
@@ -123,9 +128,8 @@ def listDataDisks(samweb):
 
 @samweb_method
 def addDataDisk(samweb, mount_point):
-    """ Add a new data disk to the database 
+    """ Add a new data disk to the database
     arguments:
         mount_point: The mount point for the new disk
     """
     return samweb.postURL('/values/data_disks', {'mountpoint': mount_point}, secure=True, role='*')
-

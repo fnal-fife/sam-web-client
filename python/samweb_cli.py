@@ -633,7 +633,8 @@ class startProcessCmd(CmdBase):
             ("delivery-location=", "Location to which the files should be delivered (defaults to the same as the node option)"),
             ("max-files=int", "Limit the maximum number of files to give to the process"),
             ("description=", "Text description of the process"),
-            ("schemas=", "Comma separated list of url schemas this process prefers to receive")
+            ("schemas=", "Comma separated list of url schemas this process prefers to receive"),
+            ("batch-job-id=", "String of the form #.#@hostname denoting unique identification of the batch job this process was created by (defaults to null)")
             ]
     args = "<project name or url>"
     cmdgroup = 'projects'
@@ -661,6 +662,8 @@ class startProcessCmd(CmdBase):
             kwargs['description'] = options.description
         if options.schemas:
             kwargs['schemas'] = options.schemas
+        if options.batch_job_id:
+            kwargs["batchJobId"] = options.batch_job_id
 
         rval = self.samweb.startProcess(projecturl, options.appfamily, options.appname,
                 options.appversion, **kwargs)

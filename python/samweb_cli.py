@@ -476,7 +476,7 @@ class modifyDefinitionCmd(CmdBase):
     def run(self, options, args):
         if len(args) != 1:
             raise CmdError("Invalid arguments")
-        return self.samweb.modifyDefinition(args[0], defname=options.defname, description=options.description )
+        print self.samweb.modifyDefinition(args[0], defname=options.defname, description=options.description )
 
 class deleteDefinitionCmd(CmdBase):
     name = "delete-definition"
@@ -486,7 +486,7 @@ class deleteDefinitionCmd(CmdBase):
     def run(self, options, args):
         if len(args) != 1:
             raise CmdError("Argument should be exactly one definition name")
-        return self.samweb.deleteDefinition(args[0])
+        print self.samweb.deleteDefinition(args[0])
 
 class takeSnapshotCmd(CmdBase):
     name = "take-snapshot"

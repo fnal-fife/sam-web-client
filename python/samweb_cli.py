@@ -52,7 +52,7 @@ def _file_list_str_gen(g, fileinfo):
 
 class listFilesCmd(CmdBase):
     name = "list-files"
-    options = [ 
+    options = [
                 ("fileinfo", "Return additional information for each file"),
                 ("summary", "Return a summary of the results instead of the full list"),
                 ("expand-query", "Return an expanded and normalized version of the query"),
@@ -598,7 +598,7 @@ class stopProjectCmd(ProjectCmdBase):
     args = "<project name>"
 
     def run(self, options, args):
-        
+
         projecturl = self._getProjectUrl(options, args)
         self.samweb.stopProject(projecturl)
 
@@ -627,13 +627,13 @@ class startProcessCmd(CmdBase):
     name = "start-process"
     description = "Start a consumer process within a project"
     options = [ "appfamily=", "appname=", "appversion=",
-            ("url", "Return the entire process url rather than just the process id"), 
+            ("url", "Return the entire process url rather than just the process id"),
             ("user=", "Username of the project runner. Default is the OS username. May need to be set if the project owner is different from the account running the process"),
             ("node=", "The current node name. The default is the local hostname, which is appropriate for most situations"),
-            ("delivery-location=", "Location to which the files should be delivered (defaults to the same as the node option)"), 
-            ("max-files=int", "Limit the maximum number of files to give to the process"), 
+            ("delivery-location=", "Location to which the files should be delivered (defaults to the same as the node option)"),
+            ("max-files=int", "Limit the maximum number of files to give to the process"),
             ("description=", "Text description of the process"),
-            ("schemas=", "Comma separated list of url schemas this process prefers to receive") 
+            ("schemas=", "Comma separated list of url schemas this process prefers to receive")
             ]
     args = "<project name or url>"
     cmdgroup = 'projects'
@@ -684,12 +684,12 @@ class ProcessCmd(CmdBase):
         if not url:
             raise CmdError("Must specify either process url or project url and process id")
         return url
-    
+
 class getNextFileCmd(ProcessCmd):
     name = "get-next-file"
     description = "Get the next file from a process"
     options = [ ("timeout=int", "Timeout in seconds waiting for file. -1 to disable it; 0 to return immediately if no file. The default is 1 hour")  ]
-    
+
     def run(self, options, args):
         processurl = self.makeProcessUrl(args)
         kwargs = {}
@@ -781,9 +781,10 @@ class runProjectCmd(CmdBase):
             ("name=", "Project name"),
             ("schemas=", "Comma separated list of url schemas this process prefers to receive"),
             ("parallel=int", "Number of parallel processes to run"),
-            ("delivery-location=", "Location to which the files should be delivered (defaults to the same as the node option)"), 
+            ("delivery-location=", "Location to which the files should be delivered (defaults to the same as the node option)"),
             ("node=", "The current node name. The default is the local hostname, which is appropriate for most situations"),
             "quiet",
+            ("group=", "The group that the project will be run under on the SAMWeb Server")
             ]
     args = '<command to run (%fileurl will be replaced by file url)>'
     def run(self, options, args):
@@ -805,7 +806,7 @@ class runProjectCmd(CmdBase):
 
         self.samweb.runProject(projectname=options.name, defname=options.defname, snapshot_id=options.snapshot_id, maxFiles=max_files,
                 callback=callback, schemas=options.schemas, station=options.station,
-                deliveryLocation=options.delivery_location, node=options.node, nparallel=options.parallel, quiet=options.quiet)
+                deliveryLocation=options.delivery_location, node=options.node, nparallel=options.parallel, quiet=options.quiet, group=options.group)
 
 class prestageDatasetCmd(CmdBase):
     name = 'prestage-dataset'
@@ -955,7 +956,7 @@ class addApplicationCmd(CmdBase):
     args = "<family> <name> <version>"
     cmdgroup = 'admin'
     def run(self, options, args):
-    
+
         try:
             family, name, version = args
         except ValueError:
@@ -1228,4 +1229,3 @@ def main(args=None):
     except Error, ex:
         print>>sys.stderr, unicode(ex)
         return 1
-

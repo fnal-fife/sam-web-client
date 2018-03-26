@@ -476,7 +476,7 @@ class modifyDefinitionCmd(CmdBase):
     def run(self, options, args):
         if len(args) != 1:
             raise CmdError("Invalid arguments")
-        print self.samweb.modifyDefinition(args[0], defname=options.defname, description=options.description )
+        self.samweb.modifyDefinition(args[0], defname=options.defname, description=options.description )
 
 class deleteDefinitionCmd(CmdBase):
     name = "delete-definition"

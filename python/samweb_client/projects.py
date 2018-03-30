@@ -74,7 +74,7 @@ def findProject(samweb, project, station=None):
 
 @samweb_method
 def startProcess(samweb, projecturl, appfamily, appname, appversion, deliveryLocation=None, node=None,
-        user=None, maxFiles=None, description=None, schemas=None):
+        user=None, maxFiles=None, description=None, schemas=None, batchJobId=None):
     if not node:
         # default for the node is the local hostname
         import socket
@@ -97,6 +97,9 @@ def startProcess(samweb, projecturl, appfamily, appname, appversion, deliveryLoc
         args["description"] = description
     if schemas:
         args["schemas"] = schemas
+    if batchJobId:
+        args["batchjobid"] = batchJobId
+
     result = samweb.postURL(projecturl + '/establishProcess', args, compress=False)
     return result.text.strip()
 

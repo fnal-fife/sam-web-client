@@ -634,7 +634,8 @@ class startProcessCmd(CmdBase):
             ("max-files=int", "Limit the maximum number of files to give to the process"),
             ("description=", "Text description of the process"),
             ("schemas=", "Comma separated list of url schemas this process prefers to receive"),
-            ("batch-job-id=", "String of the form #.#@hostname denoting unique identification of the batch job this process was created by (defaults to null)")
+            ("unique-id=", "A unique identifier for this process, so the server can tell if it has seen it before. Optional, but a batch job id is a good choice if available"),
+            ("batch-job-id=", "Synonym for --unique-id"),
             ]
     args = "<project name or url>"
     cmdgroup = 'projects'
@@ -662,8 +663,10 @@ class startProcessCmd(CmdBase):
             kwargs['description'] = options.description
         if options.schemas:
             kwargs['schemas'] = options.schemas
-        if options.batch_job_id:
-            kwargs["batchJobId"] = options.batch_job_id
+        if options.unique_id:
+            kwargs["unique_id"] = options.unique_id
+        elif options.batch_job_id:
+            kwargs["unique_id"] = options.batch_job_id
 
         rval = self.samweb.startProcess(projecturl, options.appfamily, options.appname,
                 options.appversion, **kwargs)

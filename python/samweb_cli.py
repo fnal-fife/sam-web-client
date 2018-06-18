@@ -532,7 +532,6 @@ class listProjectCmd(CmdBase):
         if len(args) > 0:
             raise CmdError("Invalid arguments")
         queryargs = {}
-        print self.options
         for o in self.options:
             paramname = o[:o.find('=')].replace('-','_')
             value = getattr(options, paramname)

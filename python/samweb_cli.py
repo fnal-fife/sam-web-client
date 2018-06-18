@@ -1100,6 +1100,19 @@ def _list_commands(option, opt, value, parser):
     print command_list()
     parser.exit()
 
+class SAMWebOptionParser(optparse.OptionParser):
+    """ There was some inconsistency with '-' and '_' in option names
+        So handle both """
+    def _match_long_opt(self, opt):
+        try:
+            return optparse.OptionParser._match_long_opt(self, opt)
+        except optparse.BadOptionError:
+            if '_' not in opt:
+                raise
+        opt = opt.replace('_', '-')
+        return optparse.OptionParser._match_long_opt(self, opt)
+
+
 def main(args=None):
 
     # Allow passing arguments for testing purposes
@@ -1107,7 +1120,7 @@ def main(args=None):
         args = sys.argv[1:]
 
     usage = "%prog [base options] <command> [command options] ..."
-    parser = optparse.OptionParser(usage=usage, version="%prog " + get_version())
+    parser = SAMWebOptionParser(usage=usage, version="%prog " + get_version())
     parser.disable_interspersed_args()
     parser.add_option('--help-commands', action="callback", callback=_list_commands, help="list available commands")
     base_options = optparse.OptionGroup(parser, "Base options")
@@ -1176,10 +1189,6 @@ def main(args=None):
         attribs["dest"] = optname.replace('-','_')
 
         cmd_options.add_option('--%s' % optname, **attribs)
-        if '-' in optname:
-            # make it work with underscored names too
-            attribs['help'] = optparse.SUPPRESS_HELP
-            cmd_options.add_option('--%s' % optname.replace('-','_'), **attribs)
 
     command.addOptions(cmd_options)
     parser.add_option_group(cmd_options)

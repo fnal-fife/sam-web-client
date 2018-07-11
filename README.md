@@ -463,7 +463,7 @@ Retire a file<br/>
     def retireFile(samweb, filename)
 
 ### verifyFileChecksum
-Retire a file<br/>
+Verify checksum of local file against what is stored in SAM<br/>
 
 ***Arguments:***
   1. SAMWeb Instance

@@ -191,7 +191,7 @@ class _Exceptions(object):
 # Add the exception classes the _Exceptions.__all__ so that "from exceptions import *" will work
 import types
 for k,v in globals().items():
-    if isinstance(v, (type, types.ClassType)) and issubclass(v, Error):
+    if isinstance(v, type) and issubclass(v, Error):
         setattr(_Exceptions, k, v)
         _Exceptions.__all__.append(k)
 # These don't inherit from Error

@@ -70,7 +70,7 @@ def listValues(samweb, vtype):
     """
     try:
         return convert_from_unicode(samweb.getURL('/values/%s' % escape_url_path(vtype), compress=True).json())
-    except HTTPNotFound, ex:
+    except HTTPNotFound as ex:
         raise Error("Unknown value type '%s'" % vtype)
 
 @samweb_method
@@ -87,7 +87,7 @@ def addValue(samweb, vtype, *args, **kwargs):
     if args: postdata["value"] = [str(i) for i in args]
     try:
         return samweb.postURL('/values/%s' % escape_url_path(vtype), postdata, secure=True, role='*')
-    except HTTPNotFound, ex:
+    except HTTPNotFound as ex:
         raise Error("Unknown value type '%s'" % vtype)
 
 @samweb_method

@@ -18,6 +18,7 @@ Be warned that this will not catch typos - any name in samweb_client.exceptions 
 no way of knowing all the exception types that can be produced in advance
 
 """
+from __future__ import absolute_import
 
 
 
@@ -25,7 +26,7 @@ no way of knowing all the exception types that can be produced in advance
 # which is substituted for this in sys.modules
 # All the code lives in _exceptions otherwise there were issues when shutting
 # down the interpreter
-import _exceptions
+from . import _exceptions
 import sys
 sys.modules[__name__] = _exceptions._Exceptions()
 

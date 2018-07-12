@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 
 from samweb_client import json, convert_from_unicode
 from samweb_client.client import samweb_method
@@ -456,7 +457,7 @@ Throws a ChecksumMismatch exception if they don't match
             return local_checksums.get(algorithm)
     else:
         def get_local_checksum(algorithm):
-            import utility
+            from . import utility
             try:
                 return utility.fileChecksum(path, checksum_types=[algorithm])[0]
             except utility.UnknownHashAlgorithm:

@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 
 import os, pwd
 
@@ -21,12 +22,12 @@ def convert_from_unicode(input):
     else:
         return input
 
-from exceptions import *
+from .exceptions import *
 
-import http_client
-from client import SAMWebClient, ExperimentNotDefined, get_version
-import projects
-import files
-import definitions
-import admin
-import misc
+from . import http_client
+from .client import SAMWebClient, ExperimentNotDefined, get_version
+from . import projects
+from . import files
+from . import definitions
+from . import admin
+from . import misc

@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 
 import sys, os
 from datetime import datetime
@@ -146,9 +147,9 @@ class SAMWebHTTPClient(object):
         return 'SAMWebClient/%s (%s) python/%s' % (version, os.path.basename(sys.argv[0] or sys.executable), '%d.%d.%d' % sys.version_info[:3])
 
 try:
-    from http_client_requests import get_client
+    from .http_client_requests import get_client
 except ImportError:
-    from http_client_urllib2 import get_client
+    from .http_client_urllib2 import get_client
 
 from urllib import quote as escape_url_path
 def escape_url_component(s):

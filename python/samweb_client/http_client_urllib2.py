@@ -1,3 +1,5 @@
+from __future__ import print_function
+from __future__ import absolute_import
 # HTTP client using standard urllib2 implementation
 
 from urllib import urlencode, quote, quote_plus
@@ -7,7 +9,7 @@ from urllib2 import urlopen, URLError, HTTPError, Request
 import time, socket, os, sys, zlib
 
 from samweb_client import Error, json
-from http_client import SAMWebHTTPClient, SAMWebConnectionError, makeHTTPError, SAMWebHTTPError, make_ssl_error
+from .http_client import SAMWebHTTPClient, SAMWebConnectionError, makeHTTPError, SAMWebHTTPError, make_ssl_error
 
 def get_client():
     # There is no local state, so just return the module
@@ -60,7 +62,7 @@ class Response(object):
     def text(self):
         try:
             return ''.join(self._data)
-        except Exception, ex:
+        except Exception as ex:
             raise Error("Error reading response body: %s" % str(ex))
 
     @property
@@ -91,14 +93,14 @@ class Response(object):
                     yield line
             if pending is not None:
                 yield pending
-        except Exception, ex:
+        except Exception as ex:
             raise Error("Error reading response body: %s" % str(ex))
 
     def iter_content(self, chunk_size=1):
         # chunk size is currently ignored
         try:
             return iter(self._data)
-        except Exception, ex:
+        except Exception as ex:
             raise Error("Error reading response body: %s" % str(ex))
 
     def __del__(self):
@@ -141,7 +143,7 @@ class HTTPSClientAuthHandler(urllib2.HTTPSHandler):
                 # load the client cert
                 try:
                     context.load_cert_chain(self.cert, self.key)
-                except IOError, ex:
+                except IOError as ex:
                     raise make_ssl_error(ex, self.cert)
                 return { 'context' : context }
             except ImportError:
@@ -162,7 +164,7 @@ class HTTPSClientAuthHandler(urllib2.HTTPSHandler):
 class HTTP307RedirectHandler(urllib2.HTTPRedirectHandler):
 
     # We want to keep trying if the redirect provokes an error
-    max_repeats = sys.maxint
+    max_repeats = sys.maxsize
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         m = req.get_method()
@@ -256,7 +258,7 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
         while True:
             try:
                 return Response(self._opener.open(request, **kwargs), stream=stream, logger=self._logger)
-            except HTTPError, x:
+            except HTTPError as x:
                 #python 2.4 treats 201 and up as errors instead of normal return codes
                 err_response = Response(x, logger=self._logger)
                 if 201 <= x.code <= 299:
@@ -280,14 +282,14 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
                     pass
                 else:
                     raise makeHTTPError(method, url, x.code, errmsg, errtype)
-            except URLError, x:
+            except URLError as x:
                 if isinstance(x.reason, socket.sslerror):
                     raise self.make_ssl_error(str(x.reason))
                 else:
                     errmsg = str(x.reason)
                 if time.time() >= tmout:
                     raise SAMWebConnectionError(errmsg)
-            except httplib.HTTPException, x:
+            except httplib.HTTPException as x:
                 # I'm not sure exactly what circumstances cause this
                 # but assume that it's a retriable error
                 try:
@@ -298,7 +300,7 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
                     raise SAMWebConnectionError(errmsg)
 
             if self.verboseretries:
-                print>>sys.stderr, '%s: retrying in %d s' %( errmsg, retryinterval)
+                print('%s: retrying in %d s' %( errmsg, retryinterval), file=sys.stderr)
             time.sleep(retryinterval)
             retryinterval*=2
             if retryinterval > self.maxretryinterval:

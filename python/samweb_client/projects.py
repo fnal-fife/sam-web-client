@@ -1,9 +1,11 @@
+from __future__ import print_function
+from __future__ import absolute_import
 
 import time, os, re
 from samweb_client import json, convert_from_unicode
 from samweb_client.client import samweb_method, get_version
 from samweb_client.http_client import escape_url_path
-from exceptions import *
+from .exceptions import *
 
 from itertools import ifilter
 
@@ -247,7 +249,7 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
 
     if callback is None:
         def _print(fileurl):
-            print fileurl
+            print(fileurl)
             return True
         callback = _print
     if not projectname:
@@ -290,7 +292,7 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
                 newfile = samweb.getNextFile(processurl)['url']
                 try:
                     rval = callback(newfile)
-                except Exception, ex:
+                except Exception as ex:
                     write('%s%s\n' % (log_prefix,ex))
                     rval = 1
             except NoMoreFiles:
@@ -331,7 +333,7 @@ Prestaging is not complete until the command exits, so it must continue to run u
             prefix = '%s: ' % threading.currentThread().getName()
         else:
             prefix = ''
-        print "%sFile %s is staged" % (prefix, os.path.basename(fileurl))
+        print("%sFile %s is staged" % (prefix, os.path.basename(fileurl)))
         return True
 
     if not projectname:

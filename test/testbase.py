@@ -1,3 +1,4 @@
+from __future__ import print_function
 import unittest
 import sys,os
 import cStringIO
@@ -65,9 +66,9 @@ class SAMWebCmdTest(unittest.TestCase):
     def check_cmd_return(self, cmdline):
         try:
             rval = self.run_cmd(cmdline)
-        except SystemExit, ex:
-            print self.stdout
-            print self.stderr
+        except SystemExit as ex:
+            print(self.stdout)
+            print(self.stderr)
             rval = ex
         assert rval is None or rval == 0
 

@@ -1,6 +1,7 @@
+from __future__ import absolute_import
 
 import samweb_client
-import http_client
+from . import http_client
 
 import os, pwd
 
@@ -185,5 +186,5 @@ class SAMWebClient(object):
 
 def samweb_method(m):
     """ Attach this function as a method of the SAMWebClient class """
-    setattr(SAMWebClient, m.func_name, m)
+    setattr(SAMWebClient, m.__name__, m)
     return m

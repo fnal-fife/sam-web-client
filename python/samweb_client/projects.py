@@ -6,8 +6,10 @@ from samweb_client import json, convert_from_unicode
 from samweb_client.client import samweb_method, get_version
 from samweb_client.http_client import escape_url_path
 from .exceptions import *
+from six.moves import range
 
-from itertools import ifilter
+
+from six.moves import filter
 
 @samweb_method
 def listProjects(samweb, stream=False, **queryCriteria):
@@ -17,7 +19,7 @@ def listProjects(samweb, stream=False, **queryCriteria):
     params = dict(queryCriteria)
     params['format'] = 'plain'
     result = samweb.getURL('/projects', params, stream=True, compress=True)
-    output = ifilter( None, (l.strip() for l in result.iter_lines()) )
+    output = filter( None, (l.strip() for l in result.iter_lines()) )
     if stream: return output
     else: return list(output)
 

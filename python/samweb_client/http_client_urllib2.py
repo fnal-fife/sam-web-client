@@ -1,15 +1,15 @@
 from __future__ import print_function
 from __future__ import absolute_import
-# HTTP client using standard urllib2 implementation
-
-from urllib import urlencode, quote, quote_plus
-import urllib2,httplib
-from urllib2 import urlopen, URLError, HTTPError, Request
+from six.moves.urllib.parse import urlencode, quote, quote_plus
+import six.moves.urllib.request, six.moves.urllib.error, six.moves.urllib.parse,six.moves.http_client
+from six.moves.urllib.request import urlopen, Request
+from six.moves.urllib.error import URLError, HTTPError
 
 import time, socket, os, sys, zlib
 
 from samweb_client import Error, json
 from .http_client import SAMWebHTTPClient, SAMWebConnectionError, makeHTTPError, SAMWebHTTPError, make_ssl_error
+import six
 
 def get_client():
     # There is no local state, so just return the module
@@ -116,11 +116,11 @@ class Response(object):
 # the client. However, you should be cautious about sending
 # sensitive infomation (not that SAM deals with that)
 # as there's no protection against man-in-the-middle attacks
-class HTTPSClientAuthHandler(urllib2.HTTPSHandler):
+class HTTPSClientAuthHandler(six.moves.urllib.request.HTTPSHandler):
     def __init__(self, cert):
-        urllib2.HTTPSHandler.__init__(self)
+        six.moves.urllib.request.HTTPSHandler.__init__(self)
         if cert:
-            if isinstance(cert, basestring):
+            if isinstance(cert, six.string_types):
                 self.cert = self.key = cert
             else:
                 self.cert, self.key = cert
@@ -159,9 +159,9 @@ class HTTPSClientAuthHandler(urllib2.HTTPSHandler):
         return self.do_open(self.getConnection, req)
 
     def getConnection(self, host, timeout=300):
-        return httplib.HTTPSConnection(host, **self._get_https_connection_args())
+        return six.moves.http_client.HTTPSConnection(host, **self._get_https_connection_args())
 
-class HTTP307RedirectHandler(urllib2.HTTPRedirectHandler):
+class HTTP307RedirectHandler(six.moves.urllib.request.HTTPRedirectHandler):
 
     # We want to keep trying if the redirect provokes an error
     max_repeats = sys.maxsize
@@ -193,12 +193,12 @@ class HTTP307RedirectHandler(urllib2.HTTPRedirectHandler):
             raise HTTPError(req.get_full_url(), code, msg, headers, fp)
 
     # 308 should be handles the same way as 307
-    http_error_308 = urllib2.HTTPRedirectHandler.http_error_307
+    http_error_308 = six.moves.urllib.request.HTTPRedirectHandler.http_error_307
 
-class LoggingRequest(urllib2.Request):
+class LoggingRequest(six.moves.urllib.request.Request):
     def __init__(self, *args, **kwargs):
         self.logger = kwargs.pop('logger', self._nulllogger)
-        urllib2.Request.__init__(self, *args, **kwargs)
+        six.moves.urllib.request.Request.__init__(self, *args, **kwargs)
     @staticmethod
     def _nulllogger(*args):
         return
@@ -209,14 +209,14 @@ class RequestWithMethod(LoggingRequest):
         LoggingRequest.__init__(self, *args, **kwargs)
 
     def get_method(self):
-        return self._method or urllib2.Request.get_method(self)
+        return self._method or six.moves.urllib.request.Request.get_method(self)
 
 class URLLib2HTTPClient(SAMWebHTTPClient):
     """ HTTP client using standard urllib2 implementation """
 
     def __init__(self, *args, **kwargs):
         SAMWebHTTPClient.__init__(self, *args, **kwargs)
-        self._opener = urllib2.build_opener(HTTP307RedirectHandler())
+        self._opener = six.moves.urllib.request.build_opener(HTTP307RedirectHandler())
 
     def _doURL(self, url, method='GET', params=None, data=None, content_type=None, stream=False, compress=False, headers=None,role=None):
         request_headers = self.get_default_headers()
@@ -239,7 +239,7 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
 
         self._logMethod(method, url, params=params, data=data)
 
-        if data is not None and not isinstance(data, basestring):
+        if data is not None and not isinstance(data, six.string_types):
             data = urlencode(data, doseq=True)
 
         if params is not None:
@@ -289,7 +289,7 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
                     errmsg = str(x.reason)
                 if time.time() >= tmout:
                     raise SAMWebConnectionError(errmsg)
-            except httplib.HTTPException as x:
+            except six.moves.http_client.HTTPException as x:
                 # I'm not sure exactly what circumstances cause this
                 # but assume that it's a retriable error
                 try:
@@ -309,6 +309,6 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
     def use_client_certificate(self, cert=None, key=None):
         """ Use the given certificate and key for client ssl authentication """
         SAMWebHTTPClient.use_client_certificate(self, cert, key)
-        self._opener = urllib2.build_opener(HTTPSClientAuthHandler(self._cert), HTTP307RedirectHandler )
+        self._opener = six.moves.urllib.request.build_opener(HTTPSClientAuthHandler(self._cert), HTTP307RedirectHandler )
 
 __all__ = [ 'get_client' ]

@@ -1,12 +1,21 @@
 from __future__ import print_function
 
-from urllib import urlencode, quote, quote_plus
-import urllib2,httplib
-from urllib2 import urlopen, URLError, HTTPError, Request
+from __future__ import absolute_import
+from six.moves.urllib.parse import urlencode, quote, quote_plus
+import six.moves.urllib.request, six.moves.urllib.error, six.moves.urllib.parse,six.moves.http_client
+from six.moves.urllib.request import urlopen, Request
+from six.moves.urllib.error import URLError, HTTPError
 
-import time,os, socket, sys, optparse, user, pwd, signal
+import time
+import os
+import socket
+import sys
+import optparse
+import pwd
+import signal
 
 from samweb_client import *
+import six
 
 class CmdError(Error): pass
 
@@ -838,9 +847,12 @@ If a single argument is provided, list all the values for that parameter name.""
 
         if not args:
             for p in self.samweb.listParameters():
-                if isinstance(p, basestring): line = p
+                if isinstance(p, six.string_types): line = p
                 elif isinstance(p, dict):
-                    line = "%(name)s (%(data_type)s)" % p
+                    p_converted = {}
+                    p_converted['name'] = p['name']
+                    p_converted['data_type'] = p['data_type']
+                    line = "%(name)s (%(data_type)s)" % p_converted
                 else: line = str(p)
                 print(line)
         elif len(args) == 1:
@@ -893,7 +905,7 @@ class _DBValuesCmdBase(CmdBase):
         print('Available database categories:')
         print()
         names = self.samweb.getAvailableValues()
-        for name, details in names.iteritems():
+        for name, details in six.iteritems(names):
             if include_args:
                 print(name, details['args'])
             else:
@@ -912,17 +924,17 @@ class listValuesCmd(_DBValuesCmdBase):
 
         vtype = args[0]
         for i in self.samweb.listValues(vtype):
-            if isinstance(i, basestring): line = i
+            if isinstance(i, six.string_types): line = i
             elif isinstance(i, dict):
                 # if the dict contains a key which is a prefix of the vtype
                 # then print that value (ie for data_tiers print the value of the data_tier key)
                 # else join the values with tabs
                 for k in i:
-                    if vtype.startswith(k):
+                    if vtype.startswith(str(k)):
                         line = i[k]
                         break
                 else:
-                    line = '\t'.join(str(i[k]) for k in sorted(i.iterkeys()))
+                    line = '\t'.join(str(i[k]) for k in sorted(six.iterkeys(i)))
             else: line = '\t'.join(str(v) for v in i)
             print(line)
 
@@ -1065,7 +1077,7 @@ group_descriptions = {
         }
 
 # add all commands that define a name attribute to the list
-for o in locals().values():
+for o in list(six.itervalues(locals())): #locals().values():
     try:
         if issubclass(o, CmdBase) and hasattr(o, 'name') and o.name not in commands:
             commands[o.name] = o
@@ -1103,7 +1115,7 @@ def main(args=None):
         args = sys.argv[1:]
 
     usage = "%prog [base options] <command> [command options] ..."
-    parser = optparse.OptionParser(usage=usage, version="%prog " + get_version())
+    parser = optparse.OptionParser(usage=usage, version="%prog " + str(get_version()))
     parser.disable_interspersed_args()
     parser.add_option('--help-commands', action="callback", callback=_list_commands, help="list available commands")
     base_options = optparse.OptionGroup(parser, "Base options")
@@ -1223,10 +1235,10 @@ def main(args=None):
         print("Experiment name is not defined. Use -e/--experiment command line option or set SAM_EXPERIMENT or EXPERIMENT environment variable.", file=sys.stderr)
         return 3
     except (ArgumentError, CmdError) as ex:
-        print(unicode(ex), file=sys.stderr)
+        print(six.text_type(ex), file=sys.stderr)
         print()
         parser.print_help()
         return 2
     except Error as ex:
-        print(unicode(ex), file=sys.stderr)
+        print(six.text_type(ex), file=sys.stderr)
         return 1

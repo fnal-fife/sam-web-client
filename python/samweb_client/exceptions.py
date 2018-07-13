@@ -21,7 +21,6 @@ no way of knowing all the exception types that can be produced in advance
 from __future__ import absolute_import
 
 
-
 # The real magic happens in the _Exceptions class in the _exceptions module
 # which is substituted for this in sys.modules
 # All the code lives in _exceptions otherwise there were issues when shutting

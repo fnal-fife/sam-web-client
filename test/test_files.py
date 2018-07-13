@@ -1,4 +1,5 @@
 #! /usr/bin/env python
+from __future__ import absolute_import
 import testbase
 import unittest
 import samweb_client
@@ -18,9 +19,9 @@ class TestDefinition(testbase.SamdevTest):
         assert len(files)==1 and files[0]=="MN_00000798_0004_numib_v04_0911090239_RawEvents.root"
 
         files = self.samweb.listFiles("file_name MN_00000798_0004_numib_v04_0911090239_RawEvents.root",stream=True)
-        assert hasattr(files, 'next')
-        files = list(files)
-        assert len(files)==1 and files[0]=="MN_00000798_0004_numib_v04_0911090239_RawEvents.root"
+        assert hasattr(files, 'next') or hasattr(files,'__next__') # __next__ is Python 3's version
+        filelist = list(files)
+        assert len(filelist)==1 and filelist[0]=="MN_00000798_0004_numib_v04_0911090239_RawEvents.root"
 
 class TestLocation(testbase.SamdevTest):
 
@@ -67,7 +68,8 @@ class TestDefinitionCommands(testbase.SAMWebCmdTest):
         cmdline = ['-e', 'samdev', 'list-files', 'file_name MN_00000798_0004_numib_v04_0911090239_RawEvents.root']
         self.check_cmd_return(cmdline)
         files = self.stdout.rstrip().split('\n')
-        assert len(files)==1 and files[0]=="MN_00000798_0004_numib_v04_0911090239_RawEvents.root"
+        correctFile = (files[0]=="MN_00000798_0004_numib_v04_0911090239_RawEvents.root" or files[0]=="b\'MN_00000798_0004_numib_v04_0911090239_RawEvents.root\'") # Python 2/3 support
+        assert len(files)==1 and correctFile
 
 class TestLocateCommands(testbase.SAMWebCmdTest):
     def test_getFileAccessUrl(self):

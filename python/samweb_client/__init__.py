@@ -5,15 +5,16 @@ import os, pwd
 # Get a json library if available. Try the standard library if available;
 # simplejson if that's available, else fall back to old (py2.4 compatible simplejson)
 import json
+import six
 
 def convert_from_unicode(input):
     """ convert an object structure (specifically those returned via json
     to use plain strings insead of unicode """
     if isinstance(input, dict):
-        return type(input)( (convert_from_unicode(key), convert_from_unicode(value)) for key, value in input.iteritems())
+        return type(input)( (convert_from_unicode(key), convert_from_unicode(value)) for key, value in six.iteritems(input))
     elif isinstance(input, list):
         return [convert_from_unicode(element) for element in input]
-    elif isinstance(input, unicode):
+    elif isinstance(input, six.text_type):
         try:
             return input.encode('ascii')
         except UnicodeEncodeError:

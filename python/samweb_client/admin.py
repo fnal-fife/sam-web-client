@@ -1,4 +1,5 @@
 
+from __future__ import absolute_import
 from samweb_client import json, convert_from_unicode, Error
 from samweb_client.client import samweb_method
 from samweb_client.http_client import escape_url_path, SAMWebHTTPError, HTTPNotFound

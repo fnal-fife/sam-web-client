@@ -18,7 +18,7 @@ else:
 
 def _make_file_info(lines):
     for l in lines:
-        values = l.split()
+        values = convert_from_unicode(l).split()
         if values:
             try:
                 yield fileinfo( values[0], int(values[1]), int(values[2]), int(values[3])  )
@@ -81,9 +81,9 @@ def listFiles(samweb, dimensions=None, defname=None, fileinfo=False, stream=Fals
     else:
         result = samweb._callDimensions('/files/list', dimensions, params, stream=True)
     if fileinfo:
-        output = _make_file_info(result.iter_lines())
+        output = _make_file_info(result.iter_lines(decode_unicode=True))
     else:
-        output = filter( None, (l.strip() for l in result.iter_lines()) )
+        output = filter( None, (convert_from_unicode(l).strip() for l in result.iter_lines(decode_unicode=True)) )
     if stream: return output
     else: return list(output)
 
@@ -158,17 +158,17 @@ def listFilesAndLocations(samweb, filter_path=None, dimensions=None, defname=Non
     result = samweb.postURL('/files/list/locations?format=plain', params, stream=True, compress=True)
     if structured_output:
         def _format_output():
-            for l in result.iter_lines():
-                l = l.strip()
+            for l in result.iter_lines(decode_unicode=True):
+                l = convert_from_unicode(l).strip()
                 if l:
-                    fields = l.decode().split('\t')
+                    fields = l.split('\t')
                     if checksums:
                         if fields[-1]: fields[-1] = fields[-1].split(';')
                         else: fields[-1] = []
                     yield tuple(fields)
         output = _format_output()
     else:
-        output = filter( None, (l.strip() for l in result.iter_lines()) )
+        output = filter( None, (convert_from_unicode(l).strip() for l in result.iter_lines(decode_unicode=True)) )
     return output
 
 

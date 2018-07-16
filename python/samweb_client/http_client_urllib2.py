@@ -54,6 +54,13 @@ class Response(object):
             self._data = _gzip_decoder(self._data)
             logger("Decompressing gzipped response body")
 
+        if hasattr(self.headers, 'get_content_encoding'):
+            self.encoding = self.headers.get_content_encoding() or 'iso-8859-1'
+        else:
+            # This probably only gets used in py2, and we don't use the encoding there
+            # so it probably doesn't matter and we won't bother trying to extract the actual encoding
+            self.encoding = 'iso-8859-1'
+
         # if not streaming, load the whole thing now
         if not stream:
             self._data = tuple(self._data)
@@ -61,7 +68,7 @@ class Response(object):
     @property
     def text(self):
         try:
-            return ''.join(self._data)
+            return ''.join(convert_to_string(d, encoding=self.encoding) for d in self._data)
         except Exception as ex:
             raise Error("Error reading response body: %s" % str(ex))
 
@@ -75,9 +82,10 @@ class Response(object):
     def json(self):
         # json just does a read() on the file object, so we aren't losing anything
         # by reading the whole thing into a string
-        return json.loads(self.text)
+        return json.loads(b''.join(self._data))
 
-    def iter_lines(self):
+    def iter_lines(self, decode_unicode=None):
+        print ('in iter_lines')
         pending = None
         try:
             for chunk in self.iter_content():
@@ -90,9 +98,9 @@ class Response(object):
                     pending = None
 
                 for line in lines:
-                    yield line
+                    yield convert_to_string(line, encoding=self.encoding)
             if pending is not None:
-                yield pending
+                yield convert_to_string(pending, encoding.self.encoding)
         except Exception as ex:
             raise Error("Error reading response body: %s" % str(ex))
 

@@ -68,8 +68,7 @@ class TestDefinitionCommands(testbase.SAMWebCmdTest):
         cmdline = ['-e', 'samdev', 'list-files', 'file_name MN_00000798_0004_numib_v04_0911090239_RawEvents.root']
         self.check_cmd_return(cmdline)
         files = self.stdout.rstrip().split('\n')
-        correctFile = (files[0]=="MN_00000798_0004_numib_v04_0911090239_RawEvents.root" or files[0]=="b\'MN_00000798_0004_numib_v04_0911090239_RawEvents.root\'") # Python 2/3 support
-        assert len(files)==1 and correctFile
+        assert len(files)==1
 
 class TestLocateCommands(testbase.SAMWebCmdTest):
     def test_getFileAccessUrl(self):

@@ -19,7 +19,7 @@ def listProjects(samweb, stream=False, **queryCriteria):
     params = dict(queryCriteria)
     params['format'] = 'plain'
     result = samweb.getURL('/projects', params, stream=True, compress=True)
-    output = filter( None, (l.strip() for l in result.iter_lines()) )
+    output = filter( None, (convert_from_unicode(l).strip() for l in result.iter_lines()) )
     if stream: return output
     else: return list(output)
 

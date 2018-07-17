@@ -72,6 +72,8 @@ class Response(object):
 
     @property
     def text(self):
+        # in python 2 this returns str, not unicode, unlike the requests method
+        # in python 3 you get str (ie unicode, like requests)
         try:
             return ''.join(convert_to_string(d, encoding=self.encoding) for d in self._data)
         except Exception as ex:
@@ -89,7 +91,7 @@ class Response(object):
         # by reading the whole thing into a string
         return json.loads(b''.join(self._data))
 
-    def iter_lines(self, decode_unicode=None):
+    def iter_lines(self):
         pending = None
         try:
             for chunk in self.iter_content():
@@ -102,9 +104,9 @@ class Response(object):
                     pending = None
 
                 for line in lines:
-                    yield convert_to_string(line, encoding=self.encoding)
+                    yield line
             if pending is not None:
-                yield convert_to_string(pending, encoding.self.encoding)
+                yield pending
         except Exception as ex:
             raise Error("Error reading response body: %s" % str(ex))
 

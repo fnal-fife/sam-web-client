@@ -8,12 +8,14 @@ import json
 import sys
 import six
 
-# In python 3 return unicode string
-# in python 2 return a plain byte string (just returns the input and ignores the encoding
 if six.PY2:
+    # In python 2 return a plain byte string (just returns the input and ignores the encoding)
+    # In python 3 return unicode string
     def convert_to_string(input, encoding=None):
-        return input
+        return str(input)
 
+    # In python 2 recursively convert ascii strings to byte strings
+    # In python 3 do nothing - all strings are unicode
     def convert_from_unicode(input):
         """ convert an object structure (specifically those returned via json
         to use plain strings insead of unicode """
@@ -31,8 +33,10 @@ if six.PY2:
             return input
         
 else:
-    def convert_to_string(input, encoding=None):
-        return input.decode(encoding)
+    def convert_to_string(input, encoding='utf-8'):
+        if isinstance(input, bytes):
+            return input.decode(encoding)
+        return str(input)
     
     def convert_from_unicode(input):
         return input

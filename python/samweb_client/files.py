@@ -1,6 +1,6 @@
 from __future__ import absolute_import
 
-from samweb_client import json, convert_from_unicode
+from samweb_client import json, convert_from_unicode, convert_to_string
 from samweb_client.client import samweb_method
 from samweb_client.http_client import escape_url_path, escape_url_component
 from samweb_client.exceptions import *
@@ -18,7 +18,7 @@ else:
 
 def _make_file_info(lines):
     for l in lines:
-        values = convert_from_unicode(l).split()
+        values = convert_to_string(l).split()
         if values:
             try:
                 yield fileinfo( values[0], int(values[1]), int(values[2]), int(values[3])  )
@@ -81,9 +81,9 @@ def listFiles(samweb, dimensions=None, defname=None, fileinfo=False, stream=Fals
     else:
         result = samweb._callDimensions('/files/list', dimensions, params, stream=True)
     if fileinfo:
-        output = _make_file_info(result.iter_lines(decode_unicode=True))
+        output = _make_file_info(result.iter_lines())
     else:
-        output = filter( None, (convert_from_unicode(l).strip() for l in result.iter_lines(decode_unicode=True)) )
+        output = filter( None, (convert_to_string(l).strip() for l in result.iter_lines()) )
     if stream: return output
     else: return list(output)
 
@@ -158,8 +158,8 @@ def listFilesAndLocations(samweb, filter_path=None, dimensions=None, defname=Non
     result = samweb.postURL('/files/list/locations?format=plain', params, stream=True, compress=True)
     if structured_output:
         def _format_output():
-            for l in result.iter_lines(decode_unicode=True):
-                l = convert_from_unicode(l).strip()
+            for l in result.iter_lines():
+                l = convert_to_string(l).strip()
                 if l:
                     fields = l.split('\t')
                     if checksums:
@@ -168,7 +168,7 @@ def listFilesAndLocations(samweb, filter_path=None, dimensions=None, defname=Non
                     yield tuple(fields)
         output = _format_output()
     else:
-        output = filter( None, (convert_from_unicode(l).strip() for l in result.iter_lines(decode_unicode=True)) )
+        output = filter( None, (convert_to_string(l).strip() for l in result.iter_lines()) )
     return output
 
 

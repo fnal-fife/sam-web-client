@@ -1,7 +1,7 @@
 """ Client methods relating to definitions """
 
 from __future__ import absolute_import
-from samweb_client import json, convert_from_unicode
+from samweb_client import json, convert_from_unicode, convert_to_string
 from samweb_client.client import samweb_method
 from samweb_client.http_client import escape_url_path, escape_url_component
 from samweb_client.exceptions import *
@@ -19,7 +19,7 @@ def listDefinitions(samweb, stream=False, **queryCriteria):
     params = dict(queryCriteria)
     params['format'] = 'plain'
     result = samweb.getURL('/definitions/list', params, stream=True, compress=True)
-    output = filter( None, (convert_from_unicode(l).strip() for l in result.iter_lines(decode_unicode=True)) )
+    output = filter( None, (convert_to_string(l).strip() for l in result.iter_lines()) )
     if stream: return output
     else: return list(output)
 

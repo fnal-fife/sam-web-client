@@ -1,6 +1,8 @@
 from __future__ import absolute_import
 
-import sys, os
+import sys
+import os
+import collections
 from datetime import datetime
 from samweb_client.exceptions import *
 
@@ -123,7 +125,7 @@ class SAMWebHTTPClient(object):
             if params:
                 msg.append("params=%s" % params)
             if data:
-                if isinstance(data, dict):
+                if isinstance(data, collections.Mapping):
                     msg.append("data=%s" % data)
                 else:
                     msg.append("data=<%d bytes>" % len(data))

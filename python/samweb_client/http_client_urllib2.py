@@ -5,7 +5,12 @@ import six.moves.urllib.request, six.moves.urllib.error, six.moves.urllib.parse,
 from six.moves.urllib.request import urlopen, Request
 from six.moves.urllib.error import URLError, HTTPError
 
-import time, socket, os, sys, zlib
+import time
+import socket
+import os
+import sys
+import zlib
+import collections
 
 from samweb_client import Error, json, convert_to_string
 from .http_client import SAMWebHTTPClient, SAMWebConnectionError, makeHTTPError, SAMWebHTTPError, make_ssl_error
@@ -180,9 +185,6 @@ class HTTP307RedirectHandler(six.moves.urllib.request.HTTPRedirectHandler):
         except AttributeError:
             pass
 
-        if six.PY2: origin_req_host = req.get_origin_req_host()
-        else: origin_req_host = req.origin_req_host
-
         if code in (301, 302, 303):
             # Strictly (according to RFC 2616), 301 or 302 in response
             # to a POST MUST NOT cause a redirection without confirmation
@@ -192,12 +194,12 @@ class HTTP307RedirectHandler(six.moves.urllib.request.HTTPRedirectHandler):
             logger("HTTP", code, "redirect to GET", newurl)
             return LoggingRequest(newurl,
                            headers=req.headers,
-                           origin_req_host=origin_req_host,
+                           origin_req_host=req.origin_req_host,
                            unverifiable=True, logger=logger)
         elif code in (307, 308):
             logger("HTTP", code, "redirect to", req.get_method(), newurl)
-            newreq = RequestWithMethod(newurl, method=req.get_method(), headers=req.headers, origin_req_host=origin_req_host, unverifiable=True, logger=logger)
-            if req.get_data() is not None: newreq.add_data(req.get_data())
+            newreq = RequestWithMethod(newurl, method=req.get_method(), headers=req.headers, origin_req_host=req.origin_req_host, unverifiable=True, logger=logger)
+            newreq.data = req.data
             return newreq
         else:
             raise HTTPError(req.get_full_url(), code, msg, headers, fp)
@@ -249,9 +251,6 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
 
         self._logMethod(method, url, params=params, data=data)
 
-        if data is not None and not isinstance(data, six.string_types):
-            data = urlencode(data, doseq=True)
-
         if params is not None:
             if '?' not in url: url += '?'
             else: url += '&'
@@ -261,8 +260,11 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
 
         request = RequestWithMethod(url, method=method, headers=request_headers, logger=self._logger)
         if data is not None:
-            if six.PY2: request.add_data(data)
-            else: request.data = bytes(data, 'utf-8')
+            if isinstance(data, collections.Mapping):
+                request.data = urlencode(data, doseq=True).encode('ascii')
+            else:
+                request.data = data
+
         kwargs = {}
         if self.socket_timeout is not None:
             kwargs['timeout'] = self.socket_timeout

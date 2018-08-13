@@ -1,13 +1,20 @@
-# HTTP client using standard urllib2 implementation
+from __future__ import print_function
+from __future__ import absolute_import
+from six.moves.urllib.parse import urlencode, quote, quote_plus
+import six.moves.urllib.request, six.moves.urllib.error, six.moves.urllib.parse,six.moves.http_client
+from six.moves.urllib.request import urlopen, Request
+from six.moves.urllib.error import URLError, HTTPError
 
-from urllib import urlencode, quote, quote_plus
-import urllib2,httplib
-from urllib2 import urlopen, URLError, HTTPError, Request
+import time
+import socket
+import os
+import sys
+import zlib
+import collections
 
-import time, socket, os, sys, zlib
-
-from samweb_client import Error, json
-from http_client import SAMWebHTTPClient, SAMWebConnectionError, makeHTTPError, SAMWebHTTPError, make_ssl_error
+from samweb_client import Error, json, convert_to_string
+from .http_client import SAMWebHTTPClient, SAMWebConnectionError, makeHTTPError, SAMWebHTTPError, make_ssl_error
+import six
 
 def get_client():
     # There is no local state, so just return the module
@@ -52,15 +59,24 @@ class Response(object):
             self._data = _gzip_decoder(self._data)
             logger("Decompressing gzipped response body")
 
+        if hasattr(self.headers, 'get_content_encoding'):
+            self.encoding = self.headers.get_content_encoding() or 'iso-8859-1'
+        else:
+            # This probably only gets used in py2, and we don't use the encoding there
+            # so it probably doesn't matter and we won't bother trying to extract the actual encoding
+            self.encoding = 'iso-8859-1'
+
         # if not streaming, load the whole thing now
         if not stream:
             self._data = tuple(self._data)
 
     @property
     def text(self):
+        # in python 2 this returns str, not unicode, unlike the requests method
+        # in python 3 you get str (ie unicode, like requests)
         try:
-            return ''.join(self._data)
-        except Exception, ex:
+            return ''.join(convert_to_string(d, encoding=self.encoding) for d in self._data)
+        except Exception as ex:
             raise Error("Error reading response body: %s" % str(ex))
 
     @property
@@ -73,7 +89,7 @@ class Response(object):
     def json(self):
         # json just does a read() on the file object, so we aren't losing anything
         # by reading the whole thing into a string
-        return json.loads(self.text)
+        return json.loads(b''.join(self._data))
 
     def iter_lines(self):
         pending = None
@@ -91,14 +107,14 @@ class Response(object):
                     yield line
             if pending is not None:
                 yield pending
-        except Exception, ex:
+        except Exception as ex:
             raise Error("Error reading response body: %s" % str(ex))
 
     def iter_content(self, chunk_size=1):
         # chunk size is currently ignored
         try:
             return iter(self._data)
-        except Exception, ex:
+        except Exception as ex:
             raise Error("Error reading response body: %s" % str(ex))
 
     def __del__(self):
@@ -114,11 +130,11 @@ class Response(object):
 # the client. However, you should be cautious about sending
 # sensitive infomation (not that SAM deals with that)
 # as there's no protection against man-in-the-middle attacks
-class HTTPSClientAuthHandler(urllib2.HTTPSHandler):
+class HTTPSClientAuthHandler(six.moves.urllib.request.HTTPSHandler):
     def __init__(self, cert):
-        urllib2.HTTPSHandler.__init__(self)
+        six.moves.urllib.request.HTTPSHandler.__init__(self)
         if cert:
-            if isinstance(cert, basestring):
+            if isinstance(cert, six.string_types):
                 self.cert = self.key = cert
             else:
                 self.cert, self.key = cert
@@ -141,7 +157,7 @@ class HTTPSClientAuthHandler(urllib2.HTTPSHandler):
                 # load the client cert
                 try:
                     context.load_cert_chain(self.cert, self.key)
-                except IOError, ex:
+                except IOError as ex:
                     raise make_ssl_error(ex, self.cert)
                 return { 'context' : context }
             except ImportError:
@@ -157,12 +173,12 @@ class HTTPSClientAuthHandler(urllib2.HTTPSHandler):
         return self.do_open(self.getConnection, req)
 
     def getConnection(self, host, timeout=300):
-        return httplib.HTTPSConnection(host, **self._get_https_connection_args())
+        return six.moves.http_client.HTTPSConnection(host, **self._get_https_connection_args())
 
-class HTTP307RedirectHandler(urllib2.HTTPRedirectHandler):
+class HTTP307RedirectHandler(six.moves.urllib.request.HTTPRedirectHandler):
 
     # We want to keep trying if the redirect provokes an error
-    max_repeats = sys.maxint
+    max_repeats = sys.maxsize
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         m = req.get_method()
@@ -180,23 +196,23 @@ class HTTP307RedirectHandler(urllib2.HTTPRedirectHandler):
             logger("HTTP", code, "redirect to GET", newurl)
             return LoggingRequest(newurl,
                            headers=req.headers,
-                           origin_req_host=req.get_origin_req_host(),
+                           origin_req_host=req.origin_req_host,
                            unverifiable=True, logger=logger)
         elif code in (307, 308):
             logger("HTTP", code, "redirect to", req.get_method(), newurl)
-            newreq = RequestWithMethod(newurl, method=req.get_method(), headers=req.headers, origin_req_host=req.get_origin_req_host(), unverifiable=True, logger=logger)
-            if req.get_data() is not None: newreq.add_data(req.get_data())
+            newreq = RequestWithMethod(newurl, method=req.get_method(), headers=req.headers, origin_req_host=req.origin_req_host, unverifiable=True, logger=logger)
+            newreq.data = req.data
             return newreq
         else:
             raise HTTPError(req.get_full_url(), code, msg, headers, fp)
 
     # 308 should be handles the same way as 307
-    http_error_308 = urllib2.HTTPRedirectHandler.http_error_307
+    http_error_308 = six.moves.urllib.request.HTTPRedirectHandler.http_error_307
 
-class LoggingRequest(urllib2.Request):
+class LoggingRequest(six.moves.urllib.request.Request):
     def __init__(self, *args, **kwargs):
         self.logger = kwargs.pop('logger', self._nulllogger)
-        urllib2.Request.__init__(self, *args, **kwargs)
+        six.moves.urllib.request.Request.__init__(self, *args, **kwargs)
     @staticmethod
     def _nulllogger(*args):
         return
@@ -207,14 +223,14 @@ class RequestWithMethod(LoggingRequest):
         LoggingRequest.__init__(self, *args, **kwargs)
 
     def get_method(self):
-        return self._method or urllib2.Request.get_method(self)
+        return self._method or six.moves.urllib.request.Request.get_method(self)
 
 class URLLib2HTTPClient(SAMWebHTTPClient):
     """ HTTP client using standard urllib2 implementation """
 
     def __init__(self, *args, **kwargs):
         SAMWebHTTPClient.__init__(self, *args, **kwargs)
-        self._opener = urllib2.build_opener(HTTP307RedirectHandler())
+        self._opener = six.moves.urllib.request.build_opener(HTTP307RedirectHandler())
 
     def _doURL(self, url, method='GET', params=None, data=None, content_type=None, stream=False, compress=False, headers=None,role=None):
         request_headers = self.get_default_headers()
@@ -237,9 +253,6 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
 
         self._logMethod(method, url, params=params, data=data)
 
-        if data is not None and not isinstance(data, basestring):
-            data = urlencode(data, doseq=True)
-
         if params is not None:
             if '?' not in url: url += '?'
             else: url += '&'
@@ -249,14 +262,18 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
 
         request = RequestWithMethod(url, method=method, headers=request_headers, logger=self._logger)
         if data is not None:
-            request.add_data(data)
+            if isinstance(data, collections.Mapping):
+                request.data = urlencode(data, doseq=True).encode('ascii')
+            else:
+                request.data = data
+
         kwargs = {}
         if self.socket_timeout is not None:
             kwargs['timeout'] = self.socket_timeout
         while True:
             try:
                 return Response(self._opener.open(request, **kwargs), stream=stream, logger=self._logger)
-            except HTTPError, x:
+            except HTTPError as x:
                 #python 2.4 treats 201 and up as errors instead of normal return codes
                 err_response = Response(x, logger=self._logger)
                 if 201 <= x.code <= 299:
@@ -280,14 +297,14 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
                     pass
                 else:
                     raise makeHTTPError(method, url, x.code, errmsg, errtype)
-            except URLError, x:
+            except URLError as x:
                 if isinstance(x.reason, socket.sslerror):
                     raise self.make_ssl_error(str(x.reason))
                 else:
                     errmsg = str(x.reason)
                 if time.time() >= tmout:
                     raise SAMWebConnectionError(errmsg)
-            except httplib.HTTPException, x:
+            except six.moves.http_client.HTTPException as x:
                 # I'm not sure exactly what circumstances cause this
                 # but assume that it's a retriable error
                 try:
@@ -298,7 +315,7 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
                     raise SAMWebConnectionError(errmsg)
 
             if self.verboseretries:
-                print>>sys.stderr, '%s: retrying in %d s' %( errmsg, retryinterval)
+                print('%s: retrying in %d s' %( errmsg, retryinterval), file=sys.stderr)
             time.sleep(retryinterval)
             retryinterval*=2
             if retryinterval > self.maxretryinterval:
@@ -307,6 +324,6 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
     def use_client_certificate(self, cert=None, key=None):
         """ Use the given certificate and key for client ssl authentication """
         SAMWebHTTPClient.use_client_certificate(self, cert, key)
-        self._opener = urllib2.build_opener(HTTPSClientAuthHandler(self._cert), HTTP307RedirectHandler )
+        self._opener = six.moves.urllib.request.build_opener(HTTPSClientAuthHandler(self._cert), HTTP307RedirectHandler )
 
 __all__ = [ 'get_client' ]

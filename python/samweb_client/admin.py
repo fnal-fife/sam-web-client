@@ -1,4 +1,5 @@
 
+from __future__ import absolute_import
 from samweb_client import json, convert_from_unicode, Error
 from samweb_client.client import samweb_method
 from samweb_client.http_client import escape_url_path, SAMWebHTTPError, HTTPNotFound
@@ -70,7 +71,7 @@ def listValues(samweb, vtype):
     """
     try:
         return convert_from_unicode(samweb.getURL('/values/%s' % escape_url_path(vtype), compress=True).json())
-    except HTTPNotFound, ex:
+    except HTTPNotFound as ex:
         raise Error("Unknown value type '%s'" % vtype)
 
 @samweb_method
@@ -87,7 +88,7 @@ def addValue(samweb, vtype, *args, **kwargs):
     if args: postdata["value"] = [str(i) for i in args]
     try:
         return samweb.postURL('/values/%s' % escape_url_path(vtype), postdata, secure=True, role='*')
-    except HTTPNotFound, ex:
+    except HTTPNotFound as ex:
         raise Error("Unknown value type '%s'" % vtype)
 
 @samweb_method

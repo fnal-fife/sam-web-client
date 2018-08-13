@@ -1,11 +1,21 @@
+from __future__ import print_function
 
-from urllib import urlencode, quote, quote_plus
-import urllib2,httplib
-from urllib2 import urlopen, URLError, HTTPError, Request
+from __future__ import absolute_import
+from six.moves.urllib.parse import urlencode, quote, quote_plus
+import six.moves.urllib.request, six.moves.urllib.error, six.moves.urllib.parse,six.moves.http_client
+from six.moves.urllib.request import urlopen, Request
+from six.moves.urllib.error import URLError, HTTPError
 
-import time,os, socket, sys, optparse, user, pwd, signal
+import time
+import os
+import socket
+import sys
+import optparse
+import pwd
+import signal
 
 from samweb_client import *
+import six
 
 class CmdError(Error): pass
 
@@ -28,7 +38,7 @@ class serverInfoCmd(CmdBase):
     cmdgroup = 'utility'
 
     def run(self, options, args):
-        print self.samweb.serverInfo()
+        print(self.samweb.serverInfo())
 
 def _help_dimensions(samweb):
     """ helper to display the available dimensions """
@@ -37,7 +47,7 @@ def _help_dimensions(samweb):
     for dim, desc in dims:
         maxlen = max(len(dim), maxlen)
     for dim, desc in dims:
-        print '%-*s %s' % (maxlen, dim, desc)
+        print('%-*s %s' % (maxlen, dim, desc))
 
 def _file_list_summary_str(summary):
     return "File count:\t%(file_count)s\nTotal size:\t%(total_file_size)s\nEvent count:\t%(total_event_count)s" % summary
@@ -72,18 +82,18 @@ class listFilesCmd(CmdBase):
         if not dims:
             raise CmdError("No dimensions specified")
         if options.expand_query:
-            print self.samweb.expandDims(dims).get('query','')
+            print(self.samweb.expandDims(dims).get('query',''))
         elif options.dump_query:
             if options.summary: mode = 'summary'
             else: mode = None
-            print self.samweb.parseDims(dims, mode)
+            print(self.samweb.parseDims(dims, mode))
         elif options.summary:
             summary = self.samweb.listFilesSummary(dims)
-            print _file_list_summary_str(summary)
+            print(_file_list_summary_str(summary))
         else:
             fileinfo = options.fileinfo
             for l in _file_list_str_gen(self.samweb.listFiles(dims,fileinfo=fileinfo, stream=True), fileinfo):
-                print l
+                print(l)
 
 class countFilesCmd(CmdBase):
     name = "count-files"
@@ -96,9 +106,9 @@ class countFilesCmd(CmdBase):
         if not dims:
             raise CmdError("No dimensions specified")
         if options.dump_query:
-            print self.samweb.parseDims(dims, mode='count')
+            print(self.samweb.parseDims(dims, mode='count'))
         else:
-            print self.samweb.countFiles(dims)
+            print(self.samweb.countFiles(dims))
 
 class listFileLocationsCmd(CmdBase):
     name = "list-file-locations"
@@ -117,7 +127,7 @@ class listFileLocationsCmd(CmdBase):
             schema = None
         output = self.samweb.listFilesAndLocations(dimensions=options.dimensions, defname=options.defname, filter_path=filter_path, checksums=options.checksums, schema=schema, structured_output=False)
         for l in output:
-            print l
+            print(l)
 
 class locateFileCmd(CmdBase):
     name = "locate-file"
@@ -129,7 +139,7 @@ class locateFileCmd(CmdBase):
             raise CmdError("No filename specified")
         filename = args[0]
         for loc in ( l.get('location') or l['full_path'] for l in self.samweb.locateFile(filename)):
-            print loc
+            print(loc)
 
 class getFileAccessUrlCmd(CmdBase):
     name = "get-file-access-url"
@@ -149,7 +159,7 @@ class getFileAccessUrlCmd(CmdBase):
         filename = args[0]
         urls = self.samweb.getFileAccessUrls(filename, schema=options.schema, locationfilter=options.location)
         for url in urls:
-            print url
+            print(url)
 
 class addFileLocationCmd(CmdBase):
     name='add-file-location'
@@ -185,10 +195,10 @@ class getMetadataCmd(CmdBase):
         if len(args) < 1:
             raise CmdError("No argument specified")
         elif len(args) == 1:
-            print self.samweb.getMetadataText(args[0],format=options.format, locations=options.locations, basic=options.basic)
+            print(self.samweb.getMetadataText(args[0],format=options.format, locations=options.locations, basic=options.basic))
         else:
             if options.format != 'json': raise CmdError("Multiple metadata requires --json format")
-            print self.samweb.getMultipleMetadata(args, locations=options.locations, basic=options.basic, asJSON=True)
+            print(self.samweb.getMultipleMetadata(args, locations=options.locations, basic=options.basic, asJSON=True))
 
 class fileLineage(CmdBase):
     name = 'file-lineage'
@@ -204,10 +214,10 @@ class fileLineage(CmdBase):
             for r in results:
                 if r.get('retired'):
                     if options.showretired:
-                        print '%s(Retired file %s - %d)' % (' '*indent, r['file_name'], r['file_id'])
+                        print('%s(Retired file %s - %d)' % (' '*indent, r['file_name'], r['file_id']))
                     else: continue # skip over retired files and their lineage completely
                 else:
-                    print '%s%s' % (' '*indent, r['file_name'])
+                    print('%s%s' % (' '*indent, r['file_name']))
                 for k in ('children','parents'):
                     if k in r:
                         _printLineage(r[k], indent+4)
@@ -236,7 +246,7 @@ class calculateChecksumCmd(CmdBase):
         if options.list_types:
             from samweb_client.utility import list_checksum_algorithms
             for a in list_checksum_algorithms():
-                print a
+                print(a)
             return
         if not args:
             raise CmdError("No file paths provided")
@@ -250,15 +260,15 @@ class calculateChecksumCmd(CmdBase):
         from samweb_client.utility import fileChecksum, calculateChecksum
         if len(args) == 1:
             if args[0] == '-':
-                print json.dumps(calculateChecksum(sys.stdin, checksum_types=algorithms, oldformat=options.old))
+                print(json.dumps(calculateChecksum(sys.stdin, checksum_types=algorithms, oldformat=options.old)))
             else:
-                print json.dumps(fileChecksum(args[0], checksum_types=algorithms, oldformat=options.old))
+                print(json.dumps(fileChecksum(args[0], checksum_types=algorithms, oldformat=options.old)))
         else:
             for a in args:
                 try:
-                    print "%s: %s" % (a, json.dumps(fileChecksum(a, checksum_types=algorithms, oldformat=options.old)))
-                except Error, ex:
-                    print "%s: %s" % (a, ex)
+                    print("%s: %s" % (a, json.dumps(fileChecksum(a, checksum_types=algorithms, oldformat=options.old))))
+                except Error as ex:
+                    print("%s: %s" % (a, ex))
 
 class verifyFileChecksumCmd(CmdBase):
     name = 'verify-file-checksum'
@@ -279,9 +289,9 @@ class verifyFileChecksumCmd(CmdBase):
         for a in args:
             try:
                 self.samweb.verifyFileChecksum(a, checksum=checksums)
-                print '%s: Valid' % a
-            except ChecksumMismatch, ex:
-                print '%s: %s' % (a, ex)
+                print('%s: Valid' % a)
+            except ChecksumMismatch as ex:
+                print('%s: %s' % (a, ex))
                 success = False
         if not success: return 1
 
@@ -301,13 +311,13 @@ class validateFileMetadata(CmdBase):
             try:
                 try:
                     f = open(name)
-                except IOError, ex:
+                except IOError as ex:
                     raise CmdError("Failed to open file: %s" % (str(ex)))
                 try:
                     self.samweb.validateFileMetadata(mdfile=f)
                 finally:
                     f.close()
-            except Error, ex:
+            except Error as ex:
                 sys.stdout.write("%s\n" % ex)
                 rval = 1
             else:
@@ -326,7 +336,7 @@ class declareFileCmd(CmdBase):
         for name in args:
             try:
                 f = open(name)
-            except IOError, ex:
+            except IOError as ex:
                 raise CmdError("Failed to open file: %s: %s" % (name, str(ex)))
             try:
                 self.samweb.declareFile(mdfile=f)
@@ -351,15 +361,15 @@ If the file name is given the metadata file must be a single JSON object contain
             raise CmdError("Invalid arguments provided")
         try:
             f = open(mdfile)
-        except IOError, ex:
+        except IOError as ex:
             raise CmdError("Failed to open file: %s: %s" % (mdfile, str(ex)))
         try:
             if file_name:
                 self.samweb.modifyFileMetadata(file_name, mdfile=f)
-                print "Metadata has been updated for file '%s'" % file_name
+                print("Metadata has been updated for file '%s'" % file_name)
             else:
                 self.samweb.modifyMetadata(mdfile=f)
-                print "Metadata has been updated"
+                print("Metadata has been updated")
         finally:
             f.close()
 
@@ -375,11 +385,11 @@ class retireFileCmd(CmdBase):
             rval = 0
             try:
                 self.samweb.retireFile(filename)
-            except Error, ex:
+            except Error as ex:
                 rval = 1
-                print ex
+                print(ex)
             else:
-                print "%s has been retired" % filename
+                print("%s has been retired" % filename)
         return rval
 
 class listDefinitionsCmd(CmdBase):
@@ -403,7 +413,7 @@ class listDefinitionsCmd(CmdBase):
         if options.before:
             args['before'] = options.before
         for l in self.samweb.listDefinitions(stream=True, **args):
-            print l
+            print(l)
 
 class descDefinitionCmd(CmdBase):
     name = "describe-definition"
@@ -413,7 +423,7 @@ class descDefinitionCmd(CmdBase):
     def run(self, options, args):
         if len(args) != 1:
             raise CmdError("Argument should be exactly one definition name")
-        print self.samweb.descDefinition(args[0])
+        print(self.samweb.descDefinition(args[0]))
 
 class listDefinitionFilesCmd(CmdBase):
     name = "list-definition-files"
@@ -428,13 +438,13 @@ class listDefinitionFilesCmd(CmdBase):
         if len(args) != 1:
             raise CmdError("Argument should be exactly one definition name")
         if options.expand_query:
-            print self.samweb.expandDims(defname=args[0]).get('query','')
+            print(self.samweb.expandDims(defname=args[0]).get('query',''))
         elif options.summary:
-            print _file_list_summary_str(self.samweb.listFilesSummary(defname=args[0]))
+            print(_file_list_summary_str(self.samweb.listFilesSummary(defname=args[0])))
         else:
             fileinfo = options.fileinfo
             for l in _file_list_str_gen(self.samweb.listFiles(defname=args[0],fileinfo=fileinfo), fileinfo):
-                print l
+                print(l)
 
 class countDefinitionFilesCmd(CmdBase):
     name = "count-definition-files"
@@ -444,7 +454,7 @@ class countDefinitionFilesCmd(CmdBase):
     def run(self, options, args):
         if len(args) != 1:
             raise CmdError("Argument should be exactly one definition name")
-        print self.samweb.countFiles(defname=args[0])
+        print(self.samweb.countFiles(defname=args[0]))
 
 class createDefinitionCmd(CmdBase):
     name = "create-definition"
@@ -465,7 +475,7 @@ class createDefinitionCmd(CmdBase):
         if not dims:
             raise CmdError("No dimensions specified")
         result = self.samweb.createDefinition(defname, dims, options.user, options.group, options.description)
-        print "Dataset definition '%s' has been created with id %s" % (result["defname"], result["defid"])
+        print("Dataset definition '%s' has been created with id %s" % (result["defname"], result["defid"]))
 
 class modifyDefinitionCmd(CmdBase):
     name = "modify-definition"
@@ -486,7 +496,7 @@ class deleteDefinitionCmd(CmdBase):
     def run(self, options, args):
         if len(args) != 1:
             raise CmdError("Argument should be exactly one definition name")
-        print self.samweb.deleteDefinition(args[0])
+        print(self.samweb.deleteDefinition(args[0]))
 
 class takeSnapshotCmd(CmdBase):
     name = "take-snapshot"
@@ -505,7 +515,7 @@ class takeSnapshotCmd(CmdBase):
         if options.no_empty:
             kwargs['allow_empty'] = False
         snap_id = self.samweb.takeSnapshot(args[0], **kwargs)
-        print snap_id
+        print(snap_id)
 
 class snapshotInfoCmd(CmdBase):
     name = 'snapshot-info'
@@ -519,7 +529,7 @@ class snapshotInfoCmd(CmdBase):
         args = { 'as_text' : True }
         if options.snapshot_id is not None: args['snapshot_id'] = options.snapshot_id
         else: args['defname'] = options.defname
-        print self.samweb.snapshotInfo(**args)
+        print(self.samweb.snapshotInfo(**args))
 
 class listProjectCmd(CmdBase):
     name = "list-projects"
@@ -538,7 +548,7 @@ class listProjectCmd(CmdBase):
             if value: queryargs[paramname] = value
 
         for l in self.samweb.listProjects(stream=True, **queryargs):
-            print l
+            print(l)
 
 class startProjectCmd(CmdBase):
     name = "start-project"
@@ -558,7 +568,7 @@ class startProjectCmd(CmdBase):
             else:
                 raise CmdError("One of definition name or snapshot id must be provided")
         rval = self.samweb.startProject(project, defname=defname, snapshot_id=snapshot_id, station=options.station, group=options.group)
-        print rval["projectURL"]
+        print(rval["projectURL"])
 
 class ProjectCmdBase(CmdBase):
 
@@ -589,7 +599,7 @@ class findProjectCmd(ProjectCmdBase):
 
     def run(self, options, args):
         rval = self._getProjectUrl(options, args)
-        print rval
+        print(rval)
 
 class stopProjectCmd(ProjectCmdBase):
     name = "stop-project"
@@ -608,7 +618,7 @@ class projectSummaryCmd(ProjectCmdBase):
 
     def run(self, options, args):
         projecturl = self._getProjectNameOrUrl(options, args)
-        print self.samweb.projectSummaryText(projecturl)
+        print(self.samweb.projectSummaryText(projecturl))
 
 class projectRecoveryDimensionCmd(ProjectCmdBase):
     name = "project-recovery"
@@ -620,7 +630,7 @@ class projectRecoveryDimensionCmd(ProjectCmdBase):
     def run(self, options, args):
         projecturl = self._getProjectNameOrUrl(options, args)
         result = self.samweb.projectRecoveryDimension(projecturl, useFileStatus=options.useFileStatus, useProcessStatus = options.useProcessStatus)
-        if result: print result
+        if result: print(result)
 
 class startProcessCmd(CmdBase):
     name = "start-process"
@@ -670,9 +680,9 @@ class startProcessCmd(CmdBase):
         rval = self.samweb.startProcess(projecturl, options.appfamily, options.appname,
                 options.appversion, **kwargs)
         if options.url:
-            print self.samweb.makeProcessUrl(projecturl, rval)
+            print(self.samweb.makeProcessUrl(projecturl, rval))
         else:
-            print rval
+            print(rval)
 
 class ProcessCmd(CmdBase):
     args = "(<process url> | <project url> <process id>)"
@@ -708,9 +718,9 @@ class getNextFileCmd(ProcessCmd):
             if not rval:
                 return 100
             if not rval["url"].endswith(rval["filename"]):
-                print "%s\t%s" % (rval["url"], rval["filename"])
+                print("%s\t%s" % (rval["url"], rval["filename"]))
             else:
-                print rval["url"]
+                print(rval["url"])
         except NoMoreFiles:
             return 0
 
@@ -805,8 +815,8 @@ class runProjectCmd(CmdBase):
                 try:
                     rval = subprocess.call(realcmd,shell=True)
                     return (rval==0)
-                except Exception, ex:
-                    print ex
+                except Exception as ex:
+                    print(ex)
                     return False
 
         self.samweb.runProject(projectname=options.name, defname=options.defname, snapshot_id=options.snapshot_id, maxFiles=max_files,
@@ -842,14 +852,17 @@ If a single argument is provided, list all the values for that parameter name.""
 
         if not args:
             for p in self.samweb.listParameters():
-                if isinstance(p, basestring): line = p
+                if isinstance(p, six.string_types): line = p
                 elif isinstance(p, dict):
-                    line = "%(name)s (%(data_type)s)" % p
+                    p_converted = {}
+                    p_converted['name'] = p['name']
+                    p_converted['data_type'] = p['data_type']
+                    line = "%(name)s (%(data_type)s)" % p_converted
                 else: line = str(p)
-                print line
+                print(line)
         elif len(args) == 1:
             for v in self.samweb.listParameterValues(args[0]):
-                print v
+                print(v)
         else:
             raise CmdError("Command takes either zero or one arguments")
 
@@ -873,7 +886,7 @@ class listDataDisks(CmdBase):
 
     def run(self, options, args):
         for d in self.samweb.listDataDisks():
-            print d["mount_point"]
+            print(d["mount_point"])
 
 class addDataDiskCmd(CmdBase):
     name = 'add-data-disk'
@@ -894,15 +907,15 @@ class _DBValuesCmdBase(CmdBase):
     args = "<see --help-categories>"
     options = [('help-categories', 'list the database categories that can be used')]
     def _listCategories(self, include_args=False):
-        print 'Available database categories:'
-        print
+        print('Available database categories:')
+        print()
         names = self.samweb.getAvailableValues()
-        for name, details in names.iteritems():
+        for name, details in six.iteritems(names):
             if include_args:
-                print name, details['args']
+                print(name, details['args'])
             else:
-                print name
-            print '    %s' % (details['description'], )
+                print(name)
+            print('    %s' % (details['description'], ))
 
 class listValuesCmd(_DBValuesCmdBase):
 
@@ -916,19 +929,19 @@ class listValuesCmd(_DBValuesCmdBase):
 
         vtype = args[0]
         for i in self.samweb.listValues(vtype):
-            if isinstance(i, basestring): line = i
+            if isinstance(i, six.string_types): line = i
             elif isinstance(i, dict):
                 # if the dict contains a key which is a prefix of the vtype
                 # then print that value (ie for data_tiers print the value of the data_tier key)
                 # else join the values with tabs
                 for k in i:
-                    if vtype.startswith(k):
+                    if vtype.startswith(str(k)):
                         line = i[k]
                         break
                 else:
-                    line = '\t'.join(str(i[k]) for k in sorted(i.iterkeys()))
+                    line = '\t'.join(str(i[k]) for k in sorted(six.iterkeys(i)))
             else: line = '\t'.join(str(v) for v in i)
-            print line
+            print(line)
 
 class addValueCmd(_DBValuesCmdBase):
     name = 'add-value'
@@ -940,7 +953,7 @@ class addValueCmd(_DBValuesCmdBase):
             raise CmdError("Invalid arguments")
         vtype = args.pop(0)
         self.samweb.addValue(vtype, *args)
-        print "Added value to %s" % vtype
+        print("Added value to %s" % vtype)
 
 class listApplicationsCmd(CmdBase):
     name = 'list-applications'
@@ -953,7 +966,7 @@ class listApplicationsCmd(CmdBase):
         if options.name: queryparams["name"] = options.name
         if options.version: queryparams["version"] = options.version
         for app in self.samweb.listApplications(**queryparams):
-            print "%(family)s\t%(name)s\t%(version)s" % app
+            print("%(family)s\t%(name)s\t%(version)s" % app)
 
 class addApplicationCmd(CmdBase):
     name = 'add-application'
@@ -974,7 +987,7 @@ class listUsersCmd(CmdBase):
     cmdgroup = 'admin'
     def run(self, options, args):
         for user in self.samweb.listUsers():
-            print user
+            print(user)
 
 class describeUserCmd(CmdBase):
     name = 'describe-user'
@@ -987,7 +1000,7 @@ class describeUserCmd(CmdBase):
         except ValueError:
             raise CmdError("Invalid argument: must specify username")
 
-        print self.samweb.describeUserText(username)
+        print(self.samweb.describeUserText(username))
 
 class addUserCmd(CmdBase):
     name = 'add-user'
@@ -1043,7 +1056,7 @@ class modifyUserCmd(CmdBase):
         self.samweb.modifyUser(username, **args)
         if not args:
             raise CmdError("No actions given to modify user")
-        print "User '%s' has been updated" % username
+        print("User '%s' has been updated" % username)
 
 
 commands = {
@@ -1056,7 +1069,7 @@ class listCommandsCmd(CmdBase):
     hidden = True
     def run(self, options, args):
         for cmd in (c for c, co in sorted(commands.items()) if not co.hidden):
-            print cmd
+            print(cmd)
 
 group_descriptions = {
         # The admin group should go last, as normal users don't care
@@ -1069,7 +1082,7 @@ group_descriptions = {
         }
 
 # add all commands that define a name attribute to the list
-for o in locals().values():
+for o in list(six.itervalues(locals())): #locals().values():
     try:
         if issubclass(o, CmdBase) and hasattr(o, 'name') and o.name not in commands:
             commands[o.name] = o
@@ -1097,7 +1110,7 @@ def command_list():
     return '\n'.join(s)
 
 def _list_commands(option, opt, value, parser):
-    print command_list()
+    print(command_list())
     parser.exit()
 
 class SAMWebOptionParser(optparse.OptionParser):
@@ -1138,17 +1151,17 @@ def main(args=None):
 
     (options, args) = parser.parse_args(args)
     if not args:
-        print>>sys.stderr, "No command specified"
+        print("No command specified", file=sys.stderr)
         parser.print_help(sys.stderr)
-        print>>sys.stderr, '\n',command_list()
+        print('\n',command_list(), file=sys.stderr)
         return 1
 
     try:
         cmd = commands[args[0]]
     except KeyError:
-        print>>sys.stderr, "Unknown command %s" % args[0]
+        print("Unknown command %s" % args[0], file=sys.stderr)
         parser.print_help(sys.stderr)
-        print>>sys.stderr, '\n',command_list()
+        print('\n',command_list(), file=sys.stderr)
         return 1
 
     # if any commands add options that conflict with the previous set,
@@ -1233,13 +1246,13 @@ def main(args=None):
     try:
         return command.run(cmdoptions, args)
     except ExperimentNotDefined:
-        print>>sys.stderr, "Experiment name is not defined. Use -e/--experiment command line option or set SAM_EXPERIMENT or EXPERIMENT environment variable."
+        print("Experiment name is not defined. Use -e/--experiment command line option or set SAM_EXPERIMENT or EXPERIMENT environment variable.", file=sys.stderr)
         return 3
-    except (ArgumentError, CmdError), ex:
-        print>>sys.stderr, unicode(ex)
-        print
+    except (ArgumentError, CmdError) as ex:
+        print(six.text_type(ex), file=sys.stderr)
+        print()
         parser.print_help()
         return 2
-    except Error, ex:
-        print>>sys.stderr, unicode(ex)
+    except Error as ex:
+        print(six.text_type(ex), file=sys.stderr)
         return 1

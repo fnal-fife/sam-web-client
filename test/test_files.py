@@ -1,4 +1,5 @@
 #! /usr/bin/env python
+from __future__ import absolute_import
 import testbase
 import unittest
 import samweb_client
@@ -18,21 +19,21 @@ class TestDefinition(testbase.SamdevTest):
         assert len(files)==1 and files[0]=="MN_00000798_0004_numib_v04_0911090239_RawEvents.root"
 
         files = self.samweb.listFiles("file_name MN_00000798_0004_numib_v04_0911090239_RawEvents.root",stream=True)
-        assert hasattr(files, 'next')
-        files = list(files)
-        assert len(files)==1 and files[0]=="MN_00000798_0004_numib_v04_0911090239_RawEvents.root"
+        assert hasattr(files, 'next') or hasattr(files,'__next__') # __next__ is Python 3's version
+        filelist = list(files)
+        assert len(filelist)==1 and filelist[0]=="MN_00000798_0004_numib_v04_0911090239_RawEvents.root"
 
 class TestLocation(testbase.SamdevTest):
 
     def test_locateFile(self):
         locations = self.samweb.locateFile("MN_00000798_0004_numib_v04_0911090239_RawEvents.root")
 
-        assert set([l["full_path"] for l in locations]) == set(['enstore:/pnfs/samdev/rawdata/raw/numib/00/00/07/98', 'samdevdata:/grid/data/samdev/data01'])
+        assert set([l["full_path"] for l in locations]) == set(['enstore:/pnfs/samdev/rawdata/raw/numib/00/00/07/98', 'samdevdata:/grid/data/samdev/data01', 'cern-eos:/fake/path/to/the/file'])
 
     def test_locateFiles(self):
-        locations = self.samweb.locateFiles(["MN_00000798_0004_numib_v04_0911090239_RawEvents.root", 'MN_00000798_0005_numib_v04_0911090240_RawEvents.root'])
-        assert "MN_00000798_0004_numib_v04_0911090239_RawEvents.root" in locations and 'MN_00000798_0005_numib_v04_0911090240_RawEvents.root' in locations
-        assert set([l["full_path"] for l in locations['MN_00000798_0004_numib_v04_0911090239_RawEvents.root']]) == set(['enstore:/pnfs/samdev/rawdata/raw/numib/00/00/07/98', 'samdevdata:/grid/data/samdev/data01'])
+        locations = self.samweb.locateFiles(["MN_00000798_0004_numib_v04_0911090239_RawEvents.root", "MN_00000798_0005_numib_v04_0911090240_RawEvents.root"])
+        assert "MN_00000798_0004_numib_v04_0911090239_RawEvents.root" in locations and "MN_00000798_0005_numib_v04_0911090240_RawEvents.root" in locations
+        assert set([l["full_path"] for l in locations['MN_00000798_0004_numib_v04_0911090239_RawEvents.root']]) == set(['enstore:/pnfs/samdev/rawdata/raw/numib/00/00/07/98', 'samdevdata:/grid/data/samdev/data01', 'cern-eos:/fake/path/to/the/file'])
 
     def test_locateFilesIterator(self):
         filenames = ["MN_00000798_0004_numib_v04_0911090239_RawEvents.root", 'MN_00000798_0005_numib_v04_0911090240_RawEvents.root']
@@ -42,14 +43,15 @@ class TestLocation(testbase.SamdevTest):
     def test_fileUrl(self):
         urls = self.samweb.getFileAccessUrls("MN_00000798_0004_numib_v04_0911090239_RawEvents.root", schema="gsiftp")
         assert set(urls) == set(['gsiftp://fg-bestman1.fnal.gov:2811/grid/data/samdev/data01/MN_00000798_0004_numib_v04_0911090239_RawEvents.root',
-            'gsiftp://fndca1.fnal.gov:2811/pnfs/fnal.gov/usr/samdev/rawdata/raw/numib/00/00/07/98/MN_00000798_0004_numib_v04_0911090239_RawEvents.root'])
+            'gsiftp://fndca1.fnal.gov:2811/pnfs/fnal.gov/usr/samdev/rawdata/raw/numib/00/00/07/98/MN_00000798_0004_numib_v04_0911090239_RawEvents.root',
+            'gsiftp://eospublicftp.cern.ch/fake/path/to/the/file/MN_00000798_0004_numib_v04_0911090239_RawEvents.root'])
 
 class TestListLocations(testbase.SamdevTest):
 
     def test_list_locations(self):
         dim = 'file_name MN_00000798_0004_numib_v04_0911090239_RawEvents.root, MN_00000798_0005_numib_v04_0911090240_RawEvents.root'
         locations = list(self.samweb.listFilesAndLocations(dimensions=dim))
-        assert len(locations) == 3
+        assert len(locations) == 4
 
         locations = list(self.samweb.listFilesAndLocations(dimensions=dim, filter_path='samdevdata:'))
         assert len(locations) == 2
@@ -66,7 +68,7 @@ class TestDefinitionCommands(testbase.SAMWebCmdTest):
         cmdline = ['-e', 'samdev', 'list-files', 'file_name MN_00000798_0004_numib_v04_0911090239_RawEvents.root']
         self.check_cmd_return(cmdline)
         files = self.stdout.rstrip().split('\n')
-        assert len(files)==1 and files[0]=="MN_00000798_0004_numib_v04_0911090239_RawEvents.root"
+        assert len(files)==1
 
 class TestLocateCommands(testbase.SAMWebCmdTest):
     def test_getFileAccessUrl(self):
@@ -74,7 +76,8 @@ class TestLocateCommands(testbase.SAMWebCmdTest):
         self.check_cmd_return(cmdline)
         urls = self.stdout.rstrip().split('\n')
         assert set(urls) == set(['gsiftp://fg-bestman1.fnal.gov:2811/grid/data/samdev/data01/MN_00000798_0004_numib_v04_0911090239_RawEvents.root',
-            'gsiftp://fndca1.fnal.gov:2811/pnfs/fnal.gov/usr/samdev/rawdata/raw/numib/00/00/07/98/MN_00000798_0004_numib_v04_0911090239_RawEvents.root'])
+            'gsiftp://fndca1.fnal.gov:2811/pnfs/fnal.gov/usr/samdev/rawdata/raw/numib/00/00/07/98/MN_00000798_0004_numib_v04_0911090239_RawEvents.root',
+            'gsiftp://eospublicftp.cern.ch/fake/path/to/the/file/MN_00000798_0004_numib_v04_0911090239_RawEvents.root'])
 
 if __name__ == '__main__':
     unittest.main()

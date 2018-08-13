@@ -1,11 +1,12 @@
 #! /usr/bin/env python
+from __future__ import absolute_import
 import testbase
 import unittest
 import samweb_client
 import samweb_cli
 import time
 
-test_file_name = 'test_file_name' +  str(long(time.time()))
+test_file_name = 'test_file_name' +  str(int(time.time()))
 
 class TestMetadataSamdev(testbase.SamdevTest):
 
@@ -60,7 +61,7 @@ class TestMetadataSamdev(testbase.SamdevTest):
         md = {'file_name' : test_file_name, 'file_type' : 'nonphysicsgeneric', 'file_size' : 1024,
             'data_tier':'raw',}
         import tempfile
-        tmp = tempfile.TemporaryFile()
+        tmp = tempfile.TemporaryFile(mode='r+')
         samweb_client.json.dump(md, tmp)
         tmp.seek(0)
 
@@ -76,7 +77,7 @@ class TestMetadataCommands(testbase.SAMWebCmdTest):
         md = {'file_name' : test_file_name, 'file_type' : 'nonphysicsgeneric', 'file_size' : 1024,
             'data_tier':'raw',}
         import tempfile
-        tmp = tempfile.NamedTemporaryFile()
+        tmp = tempfile.NamedTemporaryFile(mode='w')
         samweb_client.json.dump(md, tmp)
         tmp.flush()
 

@@ -1,5 +1,8 @@
+from __future__ import absolute_import
 
-import sys, os
+import sys
+import os
+import collections
 from datetime import datetime
 from samweb_client.exceptions import *
 
@@ -122,7 +125,7 @@ class SAMWebHTTPClient(object):
             if params:
                 msg.append("params=%s" % params)
             if data:
-                if isinstance(data, dict):
+                if isinstance(data, collections.Mapping):
                     msg.append("data=%s" % data)
                 else:
                     msg.append("data=<%d bytes>" % len(data))
@@ -146,11 +149,11 @@ class SAMWebHTTPClient(object):
         return 'SAMWebClient/%s (%s) python/%s' % (version, os.path.basename(sys.argv[0] or sys.executable), '%d.%d.%d' % sys.version_info[:3])
 
 try:
-    from http_client_requests import get_client
+    from .http_client_requests import get_client
 except ImportError:
-    from http_client_urllib2 import get_client
+    from .http_client_urllib2 import get_client
 
-from urllib import quote as escape_url_path
+from six.moves.urllib.parse import quote as escape_url_path
 def escape_url_component(s):
     return escape_url_path(s, safe='')
 

@@ -1,10 +1,12 @@
+from __future__ import print_function
+from __future__ import absolute_import
 # HTTP client using requests library
 
 import requests
 import time
 
 from samweb_client import Error, json
-from http_client import SAMWebHTTPClient, SAMWebConnectionError, makeHTTPError, SAMWebHTTPError
+from .http_client import SAMWebHTTPClient, SAMWebConnectionError, makeHTTPError, SAMWebHTTPError
 
 def get_client(*args, **kwargs):
     return RequestsHTTPClient(*args, **kwargs)
@@ -23,7 +25,7 @@ class StreamingResponseMethodWrapper(object):
     def __call__(self, *args, **kwargs):
         try:
             return self._method(*args, **kwargs)
-        except requests.exceptions.RequestException, ex:
+        except requests.exceptions.RequestException as ex:
             raise Error("Error reading response body: %s" % str(ex))
 
 class StreamingResponseWrapper(object):
@@ -38,7 +40,7 @@ class StreamingResponseWrapper(object):
         from types import MethodType
         try:
             attr = getattr(self._response, name)
-        except requests.exceptions.RequestException, ex:
+        except requests.exceptions.RequestException as ex:
             raise Error("Error reading response body: %s" % str(ex))
         if isinstance(attr, MethodType):
             return StreamingResponseMethodWrapper(attr)
@@ -127,13 +129,13 @@ class RequestsHTTPClient(SAMWebHTTPClient):
                     if 400 <= response.status_code < 500:
                         # For any 400 error, don't bother retrying
                         raise exc
-            except requests.exceptions.SSLError, ex:
+            except requests.exceptions.SSLError as ex:
                 errmsg = str(ex)
                 raise self.make_ssl_error(errmsg)
-            except requests.exceptions.Timeout, ex:
+            except requests.exceptions.Timeout as ex:
                 errmsg = "%s: Timed out waiting for response" % (url,)
                 exc = SAMWebConnectionError(errmsg)
-            except requests.exceptions.ConnectionError, ex:
+            except requests.exceptions.ConnectionError as ex:
                 errmsg = "%s: %s" % (url, str(ex))
                 exc = SAMWebConnectionError(errmsg)
             
@@ -141,7 +143,7 @@ class RequestsHTTPClient(SAMWebHTTPClient):
                 raise exc
                 
             if self.verboseretries:
-                print '%s: retrying in %d s' %( errmsg, retryinterval)
+                print('%s: retrying in %d s' %( errmsg, retryinterval))
             time.sleep(retryinterval)
             retryinterval*=2
             if retryinterval > self.maxretryinterval:

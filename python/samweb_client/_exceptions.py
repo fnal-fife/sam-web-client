@@ -1,8 +1,14 @@
 """ The exception classes live here, along with a class that manages the on-demand generation of new classes """
 
+from __future__ import absolute_import
 import threading
+import six
 
-__name__ = __package__ + '.exceptions'
+# pretend that we are really the exceptions module
+if __package__ is None:
+    __name__ = __name__.replace('_', '')
+else:
+    __name__ = __package__ + '.exceptions'
 
 class Error(Exception):
   pass
@@ -190,8 +196,8 @@ class _Exceptions(object):
 
 # Add the exception classes the _Exceptions.__all__ so that "from exceptions import *" will work
 import types
-for k,v in globals().items():
-    if isinstance(v, (type, types.ClassType)) and issubclass(v, Error):
+for k,v in list(six.iteritems(globals())):
+    if isinstance(v, type) and issubclass(v, Error):
         setattr(_Exceptions, k, v)
         _Exceptions.__all__.append(k)
 # These don't inherit from Error

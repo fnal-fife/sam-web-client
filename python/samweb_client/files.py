@@ -1,10 +1,13 @@
+from __future__ import absolute_import
 
-from samweb_client import json, convert_from_unicode
+from samweb_client import json, convert_from_unicode, convert_to_string
 from samweb_client.client import samweb_method
 from samweb_client.http_client import escape_url_path, escape_url_component
 from samweb_client.exceptions import *
 
-from itertools import ifilter
+
+import six
+from six.moves import filter
 
 try:
     from collections import namedtuple
@@ -15,10 +18,10 @@ else:
 
 def _make_file_info(lines):
     for l in lines:
-        values = l.split()
+        values = convert_to_string(l).split()
         if values:
             try:
-                yield fileinfo( values[0], long(values[1]), long(values[2]), int(values[3])  )
+                yield fileinfo( values[0], int(values[1]), int(values[2]), int(values[3])  )
             except Exception:
                 raise Error("Error while decoding file list output from server")
 
@@ -80,7 +83,7 @@ def listFiles(samweb, dimensions=None, defname=None, fileinfo=False, stream=Fals
     if fileinfo:
         output = _make_file_info(result.iter_lines())
     else:
-        output = ifilter( None, (l.strip() for l in result.iter_lines()) )
+        output = filter( None, (convert_to_string(l).strip() for l in result.iter_lines()) )
     if stream: return output
     else: return list(output)
 
@@ -132,7 +135,7 @@ def countFiles(samweb, dimensions=None, defname=None):
         result = samweb.getURL('/definitions/name/%s/files/count' % escape_url_component(defname))
     else:
         result = samweb._callDimensions('/files/count', dimensions, compress=False)
-    return long(result.text.strip())
+    return int(result.text.strip())
 
 @samweb_method
 def listFilesAndLocations(samweb, filter_path=None, dimensions=None, defname=None, checksums=False, schema=None, structured_output=True):
@@ -156,7 +159,7 @@ def listFilesAndLocations(samweb, filter_path=None, dimensions=None, defname=Non
     if structured_output:
         def _format_output():
             for l in result.iter_lines():
-                l = l.strip()
+                l = convert_to_string(l).strip()
                 if l:
                     fields = l.split('\t')
                     if checksums:
@@ -165,13 +168,13 @@ def listFilesAndLocations(samweb, filter_path=None, dimensions=None, defname=Non
                     yield tuple(fields)
         output = _format_output()
     else:
-        output = ifilter( None, (l.strip() for l in result.iter_lines()) )
+        output = filter( None, (convert_to_string(l).strip() for l in result.iter_lines()) )
     return output
 
 
 def _make_file_path(filenameorid):
     try:
-        fileid = long(filenameorid)
+        fileid = int(filenameorid)
         path = '/files/id/%d' % fileid
     except ValueError:
         path = '/files/name/%s' % escape_url_component(filenameorid)
@@ -197,7 +200,7 @@ def locateFiles(samweb, filenameorids):
     file_ids = []
     for filenameorid in filenameorids:
         try:
-            file_ids.append(long(filenameorid))
+            file_ids.append(int(filenameorid))
         except ValueError:
             file_names.append(filenameorid)
 
@@ -217,7 +220,7 @@ def locateFilesIterator(samweb, iterable, chunksize=50):
     """
 
     for fs in _chunk(iter(iterable), chunksize):
-        for j in samweb.locateFiles(fs).iteritems():
+        for j in six.iteritems(samweb.locateFiles(fs)):
             yield j
 
 @samweb_method
@@ -286,7 +289,7 @@ def getMultipleMetadata(samweb, filenameorids, locations=False, asJSON=False, ba
     file_ids = []
     for filenameorid in filenameorids:
         try:
-            file_ids.append(long(filenameorid))
+            file_ids.append(int(filenameorid))
         except ValueError:
             file_names.append(filenameorid)
     
@@ -456,7 +459,7 @@ Throws a ChecksumMismatch exception if they don't match
             return local_checksums.get(algorithm)
     else:
         def get_local_checksum(algorithm):
-            import utility
+            from . import utility
             try:
                 return utility.fileChecksum(path, checksum_types=[algorithm])[0]
             except utility.UnknownHashAlgorithm:

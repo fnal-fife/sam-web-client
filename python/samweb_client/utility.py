@@ -1,5 +1,7 @@
+from __future__ import absolute_import
 
-from exceptions import *
+from .exceptions import *
+import six
 
 # Calculate the enstore style CRC for a file
 # Raises a standard python IOError in case of failures
@@ -14,7 +16,7 @@ def fileChecksum(path, checksum_types=None, oldformat=False):
     """Calculate enstore compatible CRC value"""
     try:
         f =open(path,'rb')
-    except (IOError, OSError), ex:
+    except (IOError, OSError) as ex:
         raise Error(str(ex))
     try:
         return calculateChecksum(f, checksum_types=checksum_types, oldformat=oldformat)
@@ -36,16 +38,16 @@ def calculateChecksum(fileobj, checksum_types=None, oldformat=False):
     while 1:
         try:
             s = fileobj.read(readblocksize)
-        except (OSError, IOError), ex:
+        except (OSError, IOError) as ex:
             raise Error(str(ex))
         if not s: break
-        for a in algorithms.itervalues():
+        for a in six.itervalues(algorithms):
             a.update(s)
 
     if oldformat:
         return { "crc_value" : algorithms["enstore"].value(), "crc_type" : "adler 32 crc type" }
     else:
-        return [ "%s:%s" % (a,v.value()) for a,v in algorithms.iteritems() ]
+        return [ "%s:%s" % (a,v.value()) for a,v in six.iteritems(algorithms) ]
 
 # for compatibility
 def fileEnstoreChecksum(path):
@@ -71,10 +73,10 @@ def _make_adler32(startval=None, hex_output=True):
             def update(self, data):
                 self._value = zlib.adler32(data, self._value)
             def value(self):
-                crc = long(self._value)
+                crc = int(self._value)
                 if crc < 0:
                     # Return 32 bit unsigned value
-                    crc  = (crc & 0x7FFFFFFFL) | 0x80000000L
+                    crc  = (crc & 0x7FFFFFFF) | 0x80000000
                 if self._hex:
                     return '%08x' % crc
                 else:

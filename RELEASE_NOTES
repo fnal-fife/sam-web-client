@@ -1,3 +1,14 @@
+v3_0:
+
+Supports python 3 - works with 2.6, 2.7, 3.3+ (only properly tested on 3.6)
+
+Bug #19492: 'samweb delete-definition' always returns exit status 1
+Bug #20719: Some commands that previously worked can give an ambiguous option error
+Feature #17224: Support python 3
+Feature #20717: Add list users by group command
+Feature #20718: Put the string "prestage" at the beginning of prestage project names
+Feature #20720: Add support for passing a unique identifier to project processes
+
 v2_2:
 
 Remove support for for python 2.4 and 2.5

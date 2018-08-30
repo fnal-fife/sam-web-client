@@ -54,7 +54,7 @@ class SAMWebHTTPClient(object):
         return self._verbose
     def set_verbose(self, verbose):
         self._verbose = verbose
-        self._logger(self.__class__.__name__, "initialized")
+        self._logger(self.__class__.__name__, "initialized (Python %s)" % '.'.join(str(v) for v in sys.version_info[:3]))
     verbose = property(get_verbose, set_verbose)
 
     def get_timezone(self):

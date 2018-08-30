@@ -18,7 +18,7 @@ import six
 
 def make_client(*args, **kwargs):
     # There is no local state, so just return the module
-    return URLLib2HTTPClient()
+    return URLLibHTTPClient()
 
 def _read_response(response, chunk_size=128*1024):
     while True:
@@ -190,7 +190,7 @@ class HTTP307RedirectHandler(six.moves.urllib.request.HTTPRedirectHandler):
         if code in (301, 302, 303):
             # Strictly (according to RFC 2616), 301 or 302 in response
             # to a POST MUST NOT cause a redirection without confirmation
-            # from the user (of urllib2, in this case).  In practice,
+            # from the user (of urllib, in this case).  In practice,
             # essentially all clients do redirect in this case, so we
             # do the same.
             logger("HTTP", code, "redirect to GET", newurl)
@@ -225,8 +225,8 @@ class RequestWithMethod(LoggingRequest):
     def get_method(self):
         return self._method or six.moves.urllib.request.Request.get_method(self)
 
-class URLLib2HTTPClient(SAMWebHTTPClient):
-    """ HTTP client using standard urllib2 implementation """
+class URLLibHTTPClient(SAMWebHTTPClient):
+    """ HTTP client using standard urllib implementation """
 
     def __init__(self, *args, **kwargs):
         SAMWebHTTPClient.__init__(self, *args, **kwargs)

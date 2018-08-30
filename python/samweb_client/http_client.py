@@ -160,7 +160,7 @@ def get_client(*args, **kwargs):
         handlers = os.environ.get('SAMWEB_HTTP_HANDLER')
         if handlers: handlers = (handlers,)
         else:
-            handlers = ('requests', 'urllib2')
+            handlers = ('requests', 'urllib')
         for handler in handlers:
             try:
                 mod = __import__('http_client_%s' % handler, globals(), locals(), ['make_client'], 1)

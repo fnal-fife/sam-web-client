@@ -24,17 +24,29 @@ def listProjects(samweb, stream=False, **queryCriteria):
     else: return list(output)
 
 @samweb_method
-def makeProjectName(samweb, description):
+def makeProjectName(samweb, description, prefix=None, username=None):
     """ Make a suitable project name from the provided string """
+
+    # remove anything after a colon (defname modifier)
+    if ':' in description:
+        description = description[:description.index(':')]
     description = description.replace(' ','_')
     import time
     now = time.strftime("%Y%m%d%H%M%S")
-    name = "%s_%s" % (description, now)
     # check for the username, offset by _ or -
     # if it's not there prepend it
-    if samweb.user and not re.search(r'(\A|[_-])%s(\Z|[_-])' % samweb.user, name):
-        name = '%s_%s' % (samweb.user, name)
-    return name
+    if username is None:
+        username = samweb.user
+    if username and not re.search(r'(\A|[_-])%s(\Z|[_-])' % username, description) and not (prefix and username in prefix):
+        username += '_'
+    else:
+        username = ''
+    if prefix is not None:
+        prefix = '%s_' % prefix
+    else:
+        prefix = ''
+
+    return '%s%s%s_%s' % (prefix, username, description, now)
 
 @samweb_method
 def startProject(samweb, project, defname=None, station=None, group=None, user=None, snapshot_id=None):
@@ -234,7 +246,7 @@ def setProcessStatus(samweb, status, projectnameorurl, processid=None, process_d
 @samweb_method
 def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callback=None,
         deliveryLocation=None, node=None, station=None, maxFiles=0, schemas=None, group=None,
-        application=('runproject','runproject',get_version()), nparallel=1, quiet=False ):
+        application=('runproject','runproject',get_version()), nparallel=1, quiet=False, name_prefix=None ):
     """ Run a project
 
     arguments (use keyword arguments, all default to None):
@@ -250,6 +262,7 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
         application: a three element sequence of (family, name, version)
         nparallel: number of processes to run in parallel
         quiet: If true, suppress normal output
+        name_prefix: prepend to a generated project name (ignored if projectname is set)
     """
 
     if callback is None:
@@ -259,9 +272,9 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
         callback = _print
     if not projectname:
         if defname:
-            projectname = samweb.makeProjectName(defname.rsplit(':',1)[0])
+            projectname = samweb.makeProjectName(defname, prefix=name_prefix)
         elif snapshot_id:
-            projectname = samweb.makeProjectName('snapshot_id_%d' % snapshot_id)
+            projectname = samweb.makeProjectName('snapshot_id_%d' % snapshot_id, prefix=name_prefix)
     if quiet:
         def write(s): pass
     else:
@@ -341,13 +354,6 @@ Prestaging is not complete until the command exits, so it must continue to run u
         print("%sFile %s is staged" % (prefix, os.path.basename(fileurl)))
         return True
 
-    if not projectname:
-        projectname = 'prestage'
-        if defname:
-            projectname = samweb.makeProjectName('%s_%s' % (defname.rsplit(';',1)[0], projectname))
-        elif snapshot_id:
-            projectname = samweb.makeProjectName('snapshot_id_%d_%s' % (snapshot_id, projectname))
-
     samweb.runProject(projectname=projectname, defname=defname, snapshot_id=snapshot_id,
             application=('prestage','prestage',get_version()), callback=prestage, maxFiles=maxFiles,
-            station=station, deliveryLocation=deliveryLocation, node=node, nparallel=nparallel)
+            station=station, deliveryLocation=deliveryLocation, node=node, nparallel=nparallel, name_prefix='prestage')

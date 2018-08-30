@@ -16,7 +16,7 @@ from samweb_client import Error, json, convert_to_string
 from .http_client import SAMWebHTTPClient, SAMWebConnectionError, makeHTTPError, SAMWebHTTPError, make_ssl_error
 import six
 
-def get_client():
+def make_client(*args, **kwargs):
     # There is no local state, so just return the module
     return URLLib2HTTPClient()
 
@@ -327,4 +327,4 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
         SAMWebHTTPClient.use_client_certificate(self, cert, key)
         self._opener = six.moves.urllib.request.build_opener(HTTPSClientAuthHandler(self._cert), HTTP307RedirectHandler )
 
-__all__ = [ 'get_client' ]
+__all__ = [ 'make_client' ]

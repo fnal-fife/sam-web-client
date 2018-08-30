@@ -8,7 +8,7 @@ import time
 from samweb_client import Error, json
 from .http_client import SAMWebHTTPClient, SAMWebConnectionError, makeHTTPError, SAMWebHTTPError
 
-def get_client(*args, **kwargs):
+def make_client(*args, **kwargs):
     return RequestsHTTPClient(*args, **kwargs)
 
 import sys
@@ -172,4 +172,4 @@ class RequestsHTTPClient(SAMWebHTTPClient):
         ua += " requests/%s" % requests.__version__
         return ua
 
-__all__ = [ 'get_client' ]
+__all__ = [ 'make_client' ]

@@ -148,12 +148,27 @@ class SAMWebHTTPClient(object):
         version = samweb_client.client.get_version()
         return 'SAMWebClient/%s (%s) python/%s' % (version, os.path.basename(sys.argv[0] or sys.executable), '%d.%d.%d' % sys.version_info[:3])
 
-try:
-    from .http_client_requests import get_client
-except ImportError:
-    from .http_client_urllib2 import get_client
-
 from six.moves.urllib.parse import quote as escape_url_path
 def escape_url_component(s):
     return escape_url_path(s, safe='')
+
+# Make the client. If the environment variable is set, use that, else try requests then urllib
+_client_factory = None
+def get_client(*args, **kwargs):
+    global _client_factory
+    if _client_factory is None:
+        handlers = os.environ.get('SAMWEB_HTTP_HANDLER')
+        if handlers: handlers = (handlers,)
+        else:
+            handlers = ('requests', 'urllib2')
+        for handler in handlers:
+            try:
+                mod = __import__('http_client_%s' % handler, globals(), locals(), ['make_client'], 1)
+                _client_factory = mod.make_client
+                break
+            except ImportError:
+                pass
+        else:
+            raise Exception('Cannot find a http handler module for %s' % ', '.join(handlers))
+    return _client_factory(*args, **kwargs)
 

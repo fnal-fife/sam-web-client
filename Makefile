@@ -18,7 +18,10 @@ dist: all
 
 .PHONY: test
 test:
-	@test/testsuite.py
+	@echo Running tests with requests handler
+	@SAMWEB_HTTP_HANDLER=requests test/testsuite.py
+	@echo Running tests with urllib handler
+	@SAMWEB_HTTP_HANDLER=urllib test/testsuite.py
 
 .PHONY: clean
 clean:

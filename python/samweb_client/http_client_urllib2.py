@@ -249,7 +249,7 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
         if method in ('POST', 'PUT'):
             # these always require body data
             if data is None:
-                data = ''
+                data = b''
 
         self._logMethod(method, url, params=params, data=data)
 
@@ -263,9 +263,10 @@ class URLLib2HTTPClient(SAMWebHTTPClient):
         request = RequestWithMethod(url, method=method, headers=request_headers, logger=self._logger)
         if data is not None:
             if isinstance(data, collections.Mapping):
-                request.data = urlencode(data, doseq=True).encode('ascii')
-            else:
-                request.data = data
+                data = urlencode(data, doseq=True).encode('ascii')
+            if isinstance(data, six.text_type):
+                data = data.encode('utf-8') # the most likely encoding
+            request.data = data
 
         kwargs = {}
         if self.socket_timeout is not None:

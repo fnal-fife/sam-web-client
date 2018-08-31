@@ -25,5 +25,5 @@ test:
 
 .PHONY: clean
 clean:
-	find python -name "*.pyc" | xargs -r rm
+	find python -depth -name "*.pyc" -o -name "__pycache__" | xargs -r rm -r
 	rm -f dist.tar.gz

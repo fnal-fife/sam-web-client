@@ -16,8 +16,7 @@ def get_version():
 
         # first try the baked in value
         try:
-            from _version import version
-            _version = version
+            from ._version import version as _version
         except ImportError:
             _version = 'unknown'
 

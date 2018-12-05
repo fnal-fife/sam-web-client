@@ -395,7 +395,7 @@ def modifyMetadata(samweb, md=None, mdfile=None, continue_on_error=False):
     """ Modify metadata for one or more files
 The metadata must be in the form of a list of metadata objects containing the file_name and the fields to change
     arguments:
-        md: dictionary containing metadata (default None)
+        md: list of dictionaries containing metadata
         mdfile: file object containing metadata (must be in json format)
         continue_on_error: If true an error in a file's metadata will not prevent the other files from being modified
     """

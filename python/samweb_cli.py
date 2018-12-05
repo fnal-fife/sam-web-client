@@ -986,7 +986,7 @@ class addApplicationCmd(CmdBase):
 class listUsersCmd(CmdBase):
     name = 'list-users'
     description = "List registered users"
-    cmdgroup = 'admin'
+    cmdgroup = 'user'
     def run(self, options, args):
         for user in self.samweb.listUsers():
             print(user)
@@ -995,6 +995,7 @@ class listUsersByGroup(CmdBase):
     name = 'list-users-by-group'
     description = 'List users of the specified role'
     args = "<group name>"
+    cmdgroup = 'user'
     def run(self, options, args):
         try:
             group, = args
@@ -1006,7 +1007,7 @@ class listUsersByGroup(CmdBase):
 class describeUserCmd(CmdBase):
     name = 'describe-user'
     description = 'List user information'
-    cmdgroup = 'admin'
+    cmdgroup = 'user'
     args = "<username>"
     def run(self, options, args):
         try:
@@ -1019,7 +1020,7 @@ class describeUserCmd(CmdBase):
 class addUserCmd(CmdBase):
     name = 'add-user'
     description = "Add new user"
-    cmdgroup = 'admin'
+    cmdgroup = 'user'
     options = ( 'first-name=', 'last-name=', 'email=', 'uid=', 'groups=' )
     args = "<username>"
     def run(self, options, args):
@@ -1038,7 +1039,7 @@ class addUserCmd(CmdBase):
 class modifyUserCmd(CmdBase):
     name = 'modify-user'
     description = "Modify user"
-    cmdgroup = 'admin'
+    cmdgroup = 'user'
     options = ( 'email=',
             ('groups=', "Set the user's groups to this comma separated list"),
             ('addgroups=', "Add the comma separated list of groups to the user"),
@@ -1092,7 +1093,8 @@ group_descriptions = {
         "definitions" : ("Definition commands", 2),
         "projects" : ("Project commands", 3),
         "admin": ("Admin commands", 100),
-        "utility": ("Utility commands", 90),
+        "user": ("User account commands", 90),
+        "utility": ("Utility commands", 80),
         }
 
 # add all commands that define a name attribute to the list

@@ -23,6 +23,8 @@ class TestSamdevProject(testbase.SamdevTest):
         projects = self.samweb.listProjects(user='sam')
         assert (len(projects) > 1)
 
+        projectsummary = self.samweb.projectSummary(projects[-1])
+
 class TestProjectCommands(testbase.SAMWebCmdTest):
 
     def test_listProjects(self):

@@ -193,7 +193,7 @@ def stopProject(samweb, projecturl):
 def projectSummary(samweb, projecturl):
     if not '://' in projecturl:
         projecturl = '/projects/name/%s' % escape_url_path(projecturl)
-    return convert_from_unicode(samweb.getURL(projecturl + "/summary").json(), compress=True)
+    return convert_from_unicode(samweb.getURL(projecturl + "/summary", compress=True).json())
 
 @samweb_method
 def projectSummaryText(samweb, projecturl):

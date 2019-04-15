@@ -1,8 +1,15 @@
-#! /bin/bash
+#! /bin/sh
 
-# trampoline script to fix up the environment before executing python
+# trampoline script to run samweb
+# Try to find a system python; if there is one clean the environment and use it
+# else just use whatever we can find on the path without sanitizing it
 
-unset LD_LIBRARY_PATH
-unset LD_PRELOAD
+for p in /usr/bin/python3 /usr/bin/python2 /usr/bin/python /bin/python3 /bin/python2 /bin/python; do
+    if [ -x $p ]; then
+        unset LD_LIBRARY_PATH
+        unset LD_PRELOAD
+        exec ${p} -ES "$(type -p $0).py" "$@"
+    fi
+done
 
-exec /usr/bin/python2 -ES "$(dirname "${BASH_SOURCE[0]}")/samweb.py" "$@"
+exec python "$(type -p $0).py" "$@"

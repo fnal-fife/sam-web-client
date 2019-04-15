@@ -7,6 +7,7 @@ from six.moves.urllib.error import URLError, HTTPError
 
 import time
 import socket
+import ssl
 import os
 import sys
 import zlib
@@ -142,29 +143,30 @@ class HTTPSClientAuthHandler(six.moves.urllib.request.HTTPSHandler):
             self.cert = self.key = None
 
     def _get_https_connection_args(self):
-        if self.cert:
-            try:
-                # python 2.7.9 support
-                from ssl import create_default_context, CERT_NONE, SSLError
-                """ could allow verification with something like
-                context = create_default_context(capath="/etc/grid-security/certificates")
-                """
-                context = create_default_context()
-                # disable certificate verification
-                context.check_hostname = False
-                context.verify_mode = CERT_NONE
+        try:
+            # python 2.7.9+ support
+            """ could allow verification with something like
+            context = ssl.create_default_context(capath="/etc/grid-security/certificates")
+            """
+            context = ssl.create_default_context()
+            # disable certificate verification
+            context.check_hostname = False
+            context.verify_mode = ssl.CERT_NONE
 
-                # load the client cert
+            # load the client cert
+            if self.cert:
                 try:
                     context.load_cert_chain(self.cert, self.key)
                 except IOError as ex:
                     raise make_ssl_error(ex, self.cert)
-                return { 'context' : context }
-            except ImportError:
-                # older python
+            return { 'context' : context }
+        except AttributeError:
+            # older python
+            if self.cert:
                 return { "key_file" : self.key, "cert_file" : self.cert }
-        else:
-            return {}
+            else:
+                return {}
+
 
     def https_open(self, req):
         # Rather than pass in a reference to a connection class, we pass in
@@ -299,7 +301,7 @@ class URLLibHTTPClient(SAMWebHTTPClient):
                 else:
                     raise makeHTTPError(method, url, x.code, errmsg, errtype)
             except URLError as x:
-                if isinstance(x.reason, socket.sslerror):
+                if isinstance(x.reason, ssl.SSLError):
                     raise self.make_ssl_error(str(x.reason))
                 else:
                     errmsg = str(x.reason)

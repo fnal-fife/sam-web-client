@@ -64,7 +64,7 @@ def createDefinition(samweb, defname, dims, user=None, group=None, description=N
     if user:
         params["user"] = user
 
-    result = samweb.postURL('/definitions/create', params, secure=True)
+    result = samweb.postURL('/definitions/create', params)
     return result.json()
 
 @samweb_method
@@ -80,7 +80,7 @@ def modifyDefinition(samweb, existing_defname, defname=None, description=None):
         params["defname"] = defname
     if description:
         params["description"] = description
-    samweb.putURL('/definitions/name/%s' % escape_url_component(existing_defname), params, secure=True, role='*')
+    samweb.putURL('/definitions/name/%s' % escape_url_component(existing_defname), params, role='*')
 
 @samweb_method
 def deleteDefinition(samweb, defname):
@@ -90,7 +90,7 @@ def deleteDefinition(samweb, defname):
 
     (Definitions that have already been used cannot be deleted)
     """
-    result = samweb.deleteURL('/definitions/name/%s' % escape_url_component(defname), {}, secure=True)
+    result = samweb.deleteURL('/definitions/name/%s' % escape_url_component(defname), {})
     return result.text.rstrip()
 
 @samweb_method
@@ -106,7 +106,7 @@ def takeSnapshot(samweb, defname, group=None, max_age=None, allow_empty=None):
         params['max_age'] = max_age
     if allow_empty is not None:
         params['allow_empty'] = allow_empty
-    result = samweb.postURL('/definitions/name/%s/snapshot?format=plain' % escape_url_component(defname), params, secure=True)
+    result = samweb.postURL('/definitions/name/%s/snapshot?format=plain' % escape_url_component(defname), params)
     return int(result.text.rstrip())
 
 @samweb_method

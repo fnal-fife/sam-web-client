@@ -9,10 +9,9 @@ from samweb_client.exceptions import *
 def serverInfo(samweb, authenticate=False):
     """ Get information about the server.
     arguments:
-        authenticate : force SSL connection. (default False)
+        authenticate : force SSL connection (now ignored)
     """
     kwargs = {}
-    if authenticate: kwargs['secure'] = True
     response = samweb.getURL('', **kwargs)
     if 'json' in response.headers.get('Content-Type',''):
         return response.json()

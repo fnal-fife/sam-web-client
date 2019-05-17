@@ -35,11 +35,8 @@ def get_version():
 class SAMWebClient(object):
     _experiment = os.environ.get('SAM_EXPERIMENT') or os.environ.get('EXPERIMENT')
     _host = os.environ.get('SAM_WEB_HOST') or 'samweb.fnal.gov'
-    _port = os.environ.get('SAM_WEB_PORT') or '8480'
-    _sslport = os.environ.get('SAM_WEB_SSL_PORT') or '8483'
-    _baseurl = os.environ.get('SAM_WEB_BASE_URL')
-    _basesslurl = os.environ.get('SAM_WEB_BASE_SSL_URL')
-    if _basesslurl is None and _baseurl and _baseurl.startswith('https:'): _basesslurl = _baseurl
+    _port = os.environ.get('SAM_WEB_PORT') or os.environ.get('SAM_WEB_SSL_PORT') or '8483'
+    _baseurl = os.environ.get('SAM_WEB_BASE_URL') or os.environ.get('SAM_WEB_BASE_SSL_URL')
     _group = os.environ.get('SAM_GROUP')
     _station = os.environ.get('SAM_STATION')
     _timezone = os.environ.get('SAM_TZ')
@@ -47,10 +44,9 @@ class SAMWebClient(object):
     # SAM role to use
     _default_role = 'default'
 
-    def __init__(self, experiment=None, secure=False, cert=None, key=None, devel=None, timezone=None):
+    def __init__(self, experiment=None, cert=None, key=None, devel=None, timezone=None):
         self.devel = False
         if experiment is not None: self.experiment = experiment
-        self.secure = secure
         if devel is not None: self.devel = devel
         self.http_client = http_client.get_client()
         self.set_client_certificate(cert, key)
@@ -87,29 +83,18 @@ class SAMWebClient(object):
     def set_host(host):
         self._host = host
 
-    def set_ports(port, sslport):
+    def set_ports(port):
         if port: self._port = port
-        if sslport: self._sslport = sslport
 
-    def get_baseurl(self, secure=None):
-        """ Return the base url. If secure is set this will be an
-        https url, if not it may not be """
-        if not secure and self._baseurl is not None:
+    def get_baseurl(self):
+        """ Return the base url. """
+        if self._baseurl is not None:
             return self._baseurl
-        if secure and self._basesslurl is not None:
-            return self._basesslurl
-
         if self.devel:
             path = "/sam/%s/dev/api" % self.experiment
         else:
             path = "/sam/%s/api" % self.experiment
-        if secure:
-            if self._baseurl:
-                import sys
-                sys.stderr.write('Warning: BASEURL is set, but using default SSL URL')
-            return "https://%s:%s%s" % (self._host, self._sslport, path)
-        else:
-            return "http://%s:%s%s" % (self._host, self._port, path)
+        return "https://%s:%s%s" % (self._host, self._port, path)
 
     baseurl = property(get_baseurl)
 
@@ -146,10 +131,10 @@ class SAMWebClient(object):
 
     timezone = property(get_timezone, set_timezone)
 
-    def _prepareURL(self, url, secure=None):
+    def _prepareURL(self, url):
         # if provided with a relative url, add the baseurl
         if '://' not in url:
-            url = self.get_baseurl(secure) + url
+            url = self.get_baseurl() + url
         return url
 
     def getURL(self, url, params=None, *args, **kwargs):
@@ -164,9 +149,9 @@ class SAMWebClient(object):
     def deleteURL(self, url, params=None, *args, **kwargs):
         return self._doURL(self.http_client.deleteURL, url, params=params, *args, **kwargs)
 
-    def _doURL(self, method, url, params=None, data=None, secure=None, role=None, *args, **kwargs):
-        secure = secure or self.secure 
-        url = self._prepareURL(url, secure)
+    def _doURL(self, method, url, params=None, data=None, secure=True, role=None, *args, **kwargs):
+        # ignore secure for backwards compat
+        url = self._prepareURL(url)
         kwargs['role'] = role or self.role
         return method(url, params=params, data=data, *args, **kwargs)
 

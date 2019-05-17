@@ -69,7 +69,7 @@ def startProject(samweb, project, defname=None, station=None, group=None, user=N
     if   defname: args["defname"] = defname
     elif snapshot_id: args["snapshot_id"] = snapshot_id
     if user: args["username"] = user
-    result = samweb.postURL('/startProject', args, secure=True, compress=False)
+    result = samweb.postURL('/startProject', args, compress=False)
     projecturl = result.text.strip()
     if projecturl.startswith('https'):
         # prefer to use unencrypted project urls
@@ -241,7 +241,7 @@ def setProcessStatus(samweb, status, projectnameorurl, processid=None, process_d
         # assume direct process url
         pass
 
-    return samweb.putURL(url + "/status", args, secure=True, compress=False).text.rstrip()
+    return samweb.putURL(url + "/status", args, compress=False).text.rstrip()
 
 @samweb_method
 def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callback=None,

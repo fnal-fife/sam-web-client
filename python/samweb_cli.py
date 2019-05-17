@@ -1155,7 +1155,7 @@ def main(args=None):
     base_options = optparse.OptionGroup(parser, "Base options")
     base_options.add_option('-e','--experiment',dest='experiment', help='use this experiment server. If not set, defaults to $SAM_EXPERIMENT if set, else $EXPERIMENT.')
     base_options.add_option('--dev', action="store_true", dest='devel', default=False, help='use development server')
-    base_options.add_option('-s','--secure', action="store_true", dest='secure', default=False, help='always use secure (SSL) mode')
+    base_options.add_option('-s','--secure', action="store_true", dest='secure', default=False, help='Ignored for backwards compatibility')
     base_options.add_option('--cert', dest='cert', help='x509 certificate for authentication. If not specified, use $X509_USER_PROXY, $X509_USER_CERT/$X509_USER_KEY or standard grid proxy location')
     base_options.add_option('--key', dest='key', help='x509 key for authentication (defaults to same as certificate)')
     base_options.add_option('--max-timeout', dest='max_timeout', type=int, help='set the max timeout in seconds (After this period even retriable errors will fail. This setting will not interrupt an active connection; use socket-timeout for that.)')
@@ -1229,9 +1229,6 @@ def main(args=None):
     cert = options.cert or cmdoptions.cert
     key = options.key or cmdoptions.key or cert
     if cert: samweb.set_client_certificate(cert, key)
-
-    if options.secure or cmdoptions.secure:
-        samweb.secure = True
 
     if options.max_timeout is not None: samweb.max_timeout = options.max_timeout
     if cmdoptions.max_timeout is not None: samweb.max_timeout = cmdoptions.max_timeout

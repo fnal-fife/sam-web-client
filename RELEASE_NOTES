@@ -1,3 +1,10 @@
+v3_1:
+
+Remove plain http support; now http only.
+
+Feature #22775: Support https only
+Feature #23171: Change default checksum to adler32
+
 v3_0:
 
 Supports python 3 - works with 2.6, 2.7, 3.3+ (only properly tested on 3.6)

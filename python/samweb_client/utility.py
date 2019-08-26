@@ -30,7 +30,7 @@ def calculateChecksum(fileobj, checksum_types=None, oldformat=False):
             raise Error("Old format checksums only support enstore type")
         algorithms["enstore"] = _get_checksum_algorithm("enstore")
     else:
-        if checksum_types is None: checksum_types = ["enstore"]
+        if checksum_types is None: checksum_types = ["adler32"]
         for ct in checksum_types:
             algorithms[ct] = _get_checksum_algorithm(ct)
 

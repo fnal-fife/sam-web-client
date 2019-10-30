@@ -204,10 +204,10 @@ def locateFiles(samweb, filenameorids):
         except ValueError:
             file_names.append(filenameorid)
 
-    params = {}
-    if file_names: params["file_name"] = file_names
-    if file_ids: params["file_id"] = file_ids
-    response = samweb.getURL("/files/locations", params=params, compress=True)
+    data = [] 
+    if file_names: data = [ ('file_name', fn) for fn in file_names ]
+    if file_ids: data = [ ('file_id', fid) for fid in file_ids ]
+    response = samweb.postURL("/files/locations", data=data, compress=True)
     return convert_from_unicode(response.json())
 
 @samweb_method

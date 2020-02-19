@@ -800,7 +800,8 @@ class runProjectCmd(CmdBase):
             ("node=", "The current node name. The default is the local hostname, which is appropriate for most situations"),
             "quiet",
             ("group=", "The group that the project will be run under on the SAMWeb Server"),
-            ("prefix=", "Prefix for a generated project name")
+            ("prefix=", "Prefix for a generated project name"),
+            ("user=", "User to run the project as. Defaults to current OS user.")
             ]
     args = '<command to run (%fileurl will be replaced by file url)>'
     def run(self, options, args):
@@ -823,7 +824,7 @@ class runProjectCmd(CmdBase):
         self.samweb.runProject(projectname=options.name, defname=options.defname, snapshot_id=options.snapshot_id, maxFiles=max_files,
                 callback=callback, schemas=options.schemas, station=options.station,
                 deliveryLocation=options.delivery_location, node=options.node, nparallel=options.parallel, quiet=options.quiet, group=options.group,
-                name_prefix=options.prefix)
+                name_prefix=options.prefix, user=options.user)
 
 class prestageDatasetCmd(CmdBase):
     name = 'prestage-dataset'

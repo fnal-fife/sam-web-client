@@ -266,6 +266,8 @@ class URLLibHTTPClient(SAMWebHTTPClient):
         if data is not None:
             if isinstance(data, collections.Mapping):
                 data = urlencode(data, doseq=True).encode('ascii')
+            elif isinstance(data, collections.Sequence) and not isinstance(data, six.string_types):
+                data = urlencode(data).encode('ascii')
             if isinstance(data, six.text_type):
                 data = data.encode('utf-8') # the most likely encoding
             request.data = data

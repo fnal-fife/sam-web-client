@@ -66,9 +66,9 @@ def _make_adler32(startval=None, hex_output=True):
         class _Adler32(object):
             def __init__(self, startval=None, hex_output=hex_output):
                 if startval is not None:
-                    self._value = zlib.adler32('', startval)
+                    self._value = zlib.adler32(b'', startval)
                 else:
-                    self._value = zlib.adler32('')
+                    self._value = zlib.adler32(b'')
                 self._hex = hex_output
             def update(self, data):
                 self._value = zlib.adler32(data, self._value)

@@ -2,7 +2,7 @@ from __future__ import print_function
 from __future__ import absolute_import
 
 import time, os, re
-from samweb_client import json, convert_from_unicode
+from samweb_client import json, convert_from_unicode, convert_to_string
 from samweb_client.client import samweb_method, get_version
 from samweb_client.http_client import escape_url_path
 from .exceptions import *
@@ -19,7 +19,7 @@ def listProjects(samweb, stream=False, **queryCriteria):
     params = dict(queryCriteria)
     params['format'] = 'plain'
     result = samweb.getURL('/projects', params, stream=True, compress=True)
-    output = filter( None, (convert_from_unicode(l).strip() for l in result.iter_lines()) )
+    output = filter( None, (convert_to_string(l).strip() for l in result.iter_lines()) )
     if stream: return output
     else: return list(output)
 

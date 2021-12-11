@@ -79,7 +79,7 @@ class ProjectNotFound(HTTPNotFound): pass
 
 class NoAuthorizationCredentials(HTTPForbidden):
     def __init__(self, method, url):
-        HTTPForbidden.__init__(self, method, url, "No grid certificate or proxy provided and this method requires authorization")
+        HTTPForbidden.__init__(self, method, url, "No token, grid certificate or proxy provided and this method requires authorization")
 
 class HTTPConflict(SAMWebHTTPError):
     def __init__(self, method, url, msg):

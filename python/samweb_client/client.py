@@ -44,12 +44,13 @@ class SAMWebClient(object):
     # SAM role to use
     _default_role = 'default'
 
-    def __init__(self, experiment=None, cert=None, key=None, devel=None, timezone=None):
+    def __init__(self, experiment=None, cert=None, key=None, devel=None, timezone=None, disable_cert_auth=False, disable_token_auth=False):
         self.devel = False
         if experiment is not None: self.experiment = experiment
         if devel is not None: self.devel = devel
         self.http_client = http_client.get_client()
-        self.set_client_certificate(cert, key)
+        if not disable_cert_auth: self.set_client_certificate(cert, key)
+        self.use_token = not disable_token_auth
         self.role = None
         timezone = timezone or self._timezone
         if timezone: self.timezone = timezone
@@ -152,8 +153,9 @@ class SAMWebClient(object):
     def _doURL(self, method, url, params=None, data=None, secure=True, role=None, *args, **kwargs):
         # ignore secure for backwards compat
         url = self._prepareURL(url)
+        token = self.http_client.get_bearer_token() if self.use_token else None
         kwargs['role'] = role or self.role
-        return method(url, params=params, data=data, *args, **kwargs)
+        return method(url, params=params, data=data, token=token, *args, **kwargs)
 
     def get_verbose(self):
         return self.http_client.verbose

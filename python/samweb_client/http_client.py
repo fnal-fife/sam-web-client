@@ -132,7 +132,7 @@ class SAMWebHTTPClient(object):
             try:
                 f = open(token_file)
                 return f.read().strip()
-            except OSError:
+            except IOError: # in python 2 IOError is raised for file not found; in python 3.3 on it's an alias for OSError
                 # ignore errors
                 return
         token = os.environ.get('BEARER_TOKEN')

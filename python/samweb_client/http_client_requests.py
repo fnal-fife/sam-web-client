@@ -81,16 +81,20 @@ class RequestsHTTPClient(SAMWebHTTPClient):
         SAMWebHTTPClient.use_client_certificate(self, cert, key)
         self._session = None # This will clear any existing session with a different cert
 
-    def _doURL(self, url, method="GET", content_type=None, role=None, stream=False, compress=True, *args, **kwargs):
-        headers = self.get_default_headers()
-        if 'headers' in kwargs:
-            headers.update(kwargs['headers'])
+    def _doURL(self, url, method="GET", content_type=None, stream=False, compress=True, headers=None, role=None, token=None, *args, **kwargs):
+        if headers is None:
+            headers = self.get_default_headers()
+        else:
+            headers = self.get_default_headers().update(headers)
 
         if content_type is not None:
             headers['Content-Type'] = content_type
 
         if role is not None:
             headers['SAM-Role'] = str(role)
+
+        if token:
+            headers['Authorization'] = ('Bearer %s' % token)
 
         # requests uses compression by default
         if not compress:
@@ -118,7 +122,7 @@ class RequestsHTTPClient(SAMWebHTTPClient):
                     return _wrap_response(response, stream)
                 else:
                     # something went wrong
-                    if response.status_code == 403 and self._cert is None:
+                    if response.status_code == 403 and not token and self._cert is None:
                         from samweb_client import NoAuthorizationCredentials
                         raise NoAuthorizationCredentials(method, url)
                     elif 'application/json' in response.headers['Content-Type']:

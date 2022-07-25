@@ -234,10 +234,14 @@ class URLLibHTTPClient(SAMWebHTTPClient):
         SAMWebHTTPClient.__init__(self, *args, **kwargs)
         self._opener = six.moves.urllib.request.build_opener(HTTP307RedirectHandler())
 
-    def _doURL(self, url, method='GET', params=None, data=None, content_type=None, stream=False, compress=False, headers=None,role=None):
+    def _doURL(self, url, method='GET', params=None, data=None, content_type=None, stream=False, compress=False, headers=None, role=None, token=None):
         request_headers = self.get_default_headers()
         if headers is not None:
             request_headers.update(headers)
+
+        if token:
+            request_headers['Authorization'] = ("Bearer %s" % token)
+
         if content_type:
             request_headers['Content-Type'] = content_type
 
@@ -283,7 +287,7 @@ class URLLibHTTPClient(SAMWebHTTPClient):
                 err_response = Response(x, logger=self._logger)
                 if 201 <= x.code <= 299:
                     return err_response
-                if x.code == 403 and self._cert is None:
+                if x.code == 403 and not token and self._cert is None:
                     from samweb_client import NoAuthorizationCredentials
                     raise NoAuthorizationCredentials(method, url)
                 elif x.headers.get('Content-Type') == 'application/json':

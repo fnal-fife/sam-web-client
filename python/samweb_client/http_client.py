@@ -32,6 +32,8 @@ class SAMWebHTTPClient(object):
 
     _default_headers = { 'Accept' : 'application/json', 'From' : _get_from()}
 
+    _bearer_token_files = None
+
     def __init__(self, max_timeout=None, maxretryinterval=None, verbose=None, verboseretries=None, socket_timeout=None, *args, **kwargs):
         if max_timeout is not None:
             self.max_timeout = maxtimeout
@@ -49,6 +51,18 @@ class SAMWebHTTPClient(object):
         self._cert = None
         if 'User-Agent' not in self._default_headers:
             self._default_headers['User-Agent'] = self._get_user_agent()
+
+        # precompute possible token locations
+        if self._bearer_token_files is None:
+            tokenfiles = []
+            tokenfile = os.environ.get('BEARER_TOKEN_FILE')
+            if tokenfile: tokenfiles.append(tokenfile)
+            basename = 'bt_u%d' % os.getuid()
+            xdg = os.environ.get('XDG_RUNTIME_DIR')
+            if xdg:
+                tokenfiles.append(os.path.join(xdg, basename))
+            tokenfiles.append(os.path.join('/tmp', basename))
+            self.__class__._bearer_token_files = tokenfiles
 
     def get_verbose(self):
         return self._verbose
@@ -110,6 +124,29 @@ class SAMWebHTTPClient(object):
 
     def get_ca_dir(self):
         return os.environ.get('X509_CERT_DIR',"/etc/grid-security/certificates")
+
+    def get_bearer_token(self):
+        # implement WLCG token discovery from https://zenodo.org/record/3937438#.Ya-TdvHMKX0
+        def _read_token_file(token_file):
+            if not token_file: return
+            try:
+                f = open(token_file)
+                return f.read().strip()
+            except OSError:
+                # ignore errors
+                return
+        token = os.environ.get('BEARER_TOKEN')
+        if token is not None:
+            token = token.strip()
+            if token:
+                self._logger("Using bearer token from $BEARER_TOKEN")
+                return token
+
+        for tokenfile in self._bearer_token_files:
+            token = _read_token_file(tokenfile)
+            if token:
+                self._logger('Using bearer token from', tokenfile)
+                return token
 
     def get_default_headers(self):
         #return a copy as the user may modify it

@@ -93,7 +93,7 @@ class RequestsHTTPClient(SAMWebHTTPClient):
         if role is not None:
             headers['SAM-Role'] = str(role)
 
-        if token:
+        if token and url.startswith('https:'):
             headers['Authorization'] = ('Bearer %s' % token)
 
         # requests uses compression by default

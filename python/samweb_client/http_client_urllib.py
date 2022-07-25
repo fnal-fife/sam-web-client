@@ -239,7 +239,7 @@ class URLLibHTTPClient(SAMWebHTTPClient):
         if headers is not None:
             request_headers.update(headers)
 
-        if token:
+        if token and url.startswith('https:'):
             request_headers['Authorization'] = ("Bearer %s" % token)
 
         if content_type:

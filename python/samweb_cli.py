@@ -832,6 +832,7 @@ class prestageDatasetCmd(CmdBase):
     cmdgroup = 'projects'
     options = ['defname=','snapshot-id=int','max-files=int', 'station=',
             ("name=", "Project name"),
+            ("touch", "Read the first few bytes of every file in order to update the storage element last accessed time. Requires credentials valid for the entire run time"),
             ("parallel=int", "Number of parallel processes to run"),
             ("delivery-location=", "Location to which the files should be delivered (defaults to the same as the node option)"),
             ("node=", "The current node name. The default is the local hostname, which is appropriate for most situations"),
@@ -842,7 +843,7 @@ class prestageDatasetCmd(CmdBase):
             max_files = options.max_files
         else: max_files=0
         self.samweb.prestageDataset(projectname=options.name, defname=options.defname,snapshot_id=options.snapshot_id,maxFiles=max_files,
-                station=options.station, deliveryLocation=options.delivery_location,node=options.node, nparallel=options.parallel)
+                station=options.station, deliveryLocation=options.delivery_location,node=options.node, nparallel=options.parallel, touch=options.touch)
 
 class listParametersCmd(CmdBase):
     name = 'list-parameters'

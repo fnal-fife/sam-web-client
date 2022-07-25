@@ -12,6 +12,7 @@ def make_client(*args, **kwargs):
     return RequestsHTTPClient(*args, **kwargs)
 
 import sys
+import six
 
 # it might be a good idea to verify the server, but at the moment we never send sensitive data. So shut it up.
 from requests.packages import urllib3
@@ -69,7 +70,12 @@ class RequestsHTTPClient(SAMWebHTTPClient):
         if self._session is None:
             self._session = requests.Session()
             self._session.verify = False
-            self._session.cert = self._cert
+
+            # work around what looks like a bug in some versions of requests
+            if isinstance(self._cert, six.string_types):
+                self._session.cert = (self._cert, self._cert)
+            else:
+                self._session.cert = self._cert
 
     def use_client_certificate(self, cert=None, key=None):
         SAMWebHTTPClient.use_client_certificate(self, cert, key)

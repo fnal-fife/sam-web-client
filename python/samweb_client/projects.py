@@ -246,7 +246,7 @@ def setProcessStatus(samweb, status, projectnameorurl, processid=None, process_d
 @samweb_method
 def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callback=None,
         deliveryLocation=None, node=None, station=None, maxFiles=0, schemas=None, group=None,
-        application=('runproject','runproject',get_version()), nparallel=1, quiet=False, name_prefix=None, user=None ):
+        application=('runproject','runproject',get_version()), nparallel=1, quiet=False, name_prefix=None, user=None, process_description=None ):
     """ Run a project
 
     arguments (use keyword arguments, all default to None):
@@ -289,7 +289,8 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
     write("Started project %s\n" % projectname)
 
     projecturl = project['projectURL']
-    process_description = ""
+    if not process_description:
+        process_description = ""
     appFamily, appName, appVersion = application
 
     if nparallel is None or nparallel < 2:
@@ -341,23 +342,38 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
     return projectname
 
 @samweb_method
-def prestageDataset(samweb, projectname=None, defname=None, snapshot_id=None, maxFiles=0, station=None, deliveryLocation=None, node=None, nparallel=1):
+def prestageDataset(samweb, projectname=None, defname=None, snapshot_id=None, maxFiles=0, station=None, deliveryLocation=None, node=None, nparallel=1, touch=False):
     """ Prestage the given dataset. This is really the same as run-project with names set appropriately.
 
 Prestaging is not complete until the command exits, so it must continue to run until then.
     """
 
+    schemas = ['https'] if touch else None
+
     if nparallel is None or nparallel < 2: nparallel = 1
+    import threading
 
     def prestage(fileurl):
         if nparallel > 1:
-            import threading
             prefix = '%s: ' % threading.currentThread().getName()
         else:
             prefix = ''
-        print("%sFile %s is staged" % (prefix, os.path.basename(fileurl)))
+        if touch:
+            try:
+                result = samweb.getURL(fileurl, headers={'Range': 'bytes=1-4'})
+                # I'm not sure this is strictly necessary, but ensure the content is consumed
+                for d in result.iter_content(): pass
+            except Exception as ex:
+                print("%sFailed to touch file %s: %s" % (prefix, fileurl, str(ex)))
+                return False
+            else:
+                print("%sTouched file %s" % (prefix, fileurl))
+
+        else:
+            print("%sFile %s is staged" % (prefix, os.path.basename(fileurl)))
         return True
+
 
     samweb.runProject(projectname=projectname, defname=defname, snapshot_id=snapshot_id,
             application=('prestage','prestage',get_version()), callback=prestage, maxFiles=maxFiles,
-            station=station, deliveryLocation=deliveryLocation, node=node, nparallel=nparallel, name_prefix='prestage')
+            station=station, deliveryLocation=deliveryLocation, node=node, nparallel=nparallel, schemas=schemas, name_prefix='prestage', process_description='Prestage')

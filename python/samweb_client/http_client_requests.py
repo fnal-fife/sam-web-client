@@ -81,26 +81,25 @@ class RequestsHTTPClient(SAMWebHTTPClient):
         SAMWebHTTPClient.use_client_certificate(self, cert, key)
         self._session = None # This will clear any existing session with a different cert
 
-    def _doURL(self, url, method="GET", content_type=None, stream=False, compress=True, headers=None, role=None, token=None, *args, **kwargs):
-        if headers is None:
-            headers = self.get_default_headers()
-        else:
-            headers = self.get_default_headers().update(headers)
+    def _doURL(self, url, method="GET", content_type=None, stream=False, compress=True, headers=None, role=None, token=None, retry=True, *args, **kwargs):
+        request_headers = self.get_default_headers()
+        if headers:
+            request_headers.update(headers)
 
         if content_type is not None:
-            headers['Content-Type'] = content_type
+            request_headers['Content-Type'] = content_type
 
         if role is not None:
-            headers['SAM-Role'] = str(role)
+            request_headers['SAM-Role'] = str(role)
 
         if token and url.startswith('https:'):
-            headers['Authorization'] = ('Bearer %s' % token)
+            request_headers['Authorization'] = ('Bearer %s' % token)
 
         # requests uses compression by default
         if not compress:
-            headers['Accept-Encoding'] = None
+            request_headers['Accept-Encoding'] = None
         
-        kwargs['headers'] = headers
+        kwargs['headers'] = request_headers
 
         if self.socket_timeout is not None:
             kwargs['timeout'] = self.socket_timeout
@@ -154,6 +153,8 @@ class RequestsHTTPClient(SAMWebHTTPClient):
                 
             if self.verboseretries:
                 print('%s: retrying in %d s' %( errmsg, retryinterval))
+            if not retry:
+                raise exc
             time.sleep(retryinterval)
             retryinterval*=2
             if retryinterval > self.maxretryinterval:

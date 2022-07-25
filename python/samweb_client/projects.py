@@ -360,9 +360,13 @@ Prestaging is not complete until the command exits, so it must continue to run u
             prefix = ''
         if touch:
             try:
-                result = samweb.getURL(fileurl, headers={'Range': 'bytes=1-4'})
+                result = samweb.getURL(fileurl, headers={'Range': 'bytes=1-4', 'Accept': '*/*'}, retry=False, stream=True)
                 # I'm not sure this is strictly necessary, but ensure the content is consumed
-                for d in result.iter_content(): pass
+                size = 0
+                for d in result.iter_content():
+                    size += len(d)
+                    if size > 4: break # we should only get 4 bytes, but just in case...
+
             except Exception as ex:
                 print("%sFailed to touch file %s: %s" % (prefix, fileurl, str(ex)))
                 return False

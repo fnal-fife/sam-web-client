@@ -234,7 +234,7 @@ class URLLibHTTPClient(SAMWebHTTPClient):
         SAMWebHTTPClient.__init__(self, *args, **kwargs)
         self._opener = six.moves.urllib.request.build_opener(HTTP307RedirectHandler())
 
-    def _doURL(self, url, method='GET', params=None, data=None, content_type=None, stream=False, compress=False, headers=None, role=None, token=None):
+    def _doURL(self, url, method='GET', params=None, data=None, content_type=None, stream=False, compress=False, headers=None, role=None, token=None, retry=True):
         request_headers = self.get_default_headers()
         if headers is not None:
             request_headers.update(headers)
@@ -302,7 +302,7 @@ class URLLibHTTPClient(SAMWebHTTPClient):
                     errtype = None
                 x.close() # ensure that the socket is closed (otherwise it may hang around in the traceback object)
                 # retry server errors
-                if x.code >= 500 and time.time() < tmout:
+                if x.code >= 500 and time.time() < tmout and retry:
                     pass
                 else:
                     raise makeHTTPError(method, url, x.code, errmsg, errtype)

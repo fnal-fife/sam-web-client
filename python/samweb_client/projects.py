@@ -365,7 +365,10 @@ Prestaging is not complete until the command exits, so it must continue to run u
                 size = 0
                 for d in result.iter_content():
                     size += len(d)
-                    if size > 4: break # we should only get 4 bytes, but just in case...
+                    if size > 4:
+                        # we should only get 4 bytes, but just in case...
+                        result.close()
+                        break
 
             except Exception as ex:
                 print("%sFailed to touch file %s: %s" % (prefix, fileurl, str(ex)))

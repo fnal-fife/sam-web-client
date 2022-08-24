@@ -118,12 +118,13 @@ class Response(object):
         except Exception as ex:
             raise Error("Error reading response body: %s" % str(ex))
 
-    def __del__(self):
+    def close(self):
         try:
             self._wrapped.close()
-        except: pass
+        except Exception: pass
 
-
+    def __del__(self):
+        self.close()
 
 # handler to cope with client certificate auth
 # Note that this does not verify the server certificate

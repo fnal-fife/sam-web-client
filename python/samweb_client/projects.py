@@ -285,7 +285,7 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
     if not user:
         user = samweb.user
 
-    project = samweb.startProject(projectname, defname=defname, snapshot_id=snapshot_id, station=station, group=group)
+    project = samweb.startProject(projectname, defname=defname, snapshot_id=snapshot_id, station=station, group=group, user=user)
     write("Started project %s\n" % projectname)
 
     projecturl = project['projectURL']
@@ -342,7 +342,7 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
     return projectname
 
 @samweb_method
-def prestageDataset(samweb, projectname=None, defname=None, snapshot_id=None, maxFiles=0, station=None, deliveryLocation=None, node=None, nparallel=1, touch=False):
+def prestageDataset(samweb, projectname=None, defname=None, snapshot_id=None, maxFiles=0, station=None, deliveryLocation=None, node=None, nparallel=1, touch=False, user=None):
     """ Prestage the given dataset. This is really the same as run-project with names set appropriately.
 
 Prestaging is not complete until the command exits, so it must continue to run until then.
@@ -383,4 +383,5 @@ Prestaging is not complete until the command exits, so it must continue to run u
 
     samweb.runProject(projectname=projectname, defname=defname, snapshot_id=snapshot_id,
             application=('prestage','prestage',get_version()), callback=prestage, maxFiles=maxFiles,
-            station=station, deliveryLocation=deliveryLocation, node=node, nparallel=nparallel, schemas=schemas, name_prefix='prestage', process_description='Prestage')
+            station=station, deliveryLocation=deliveryLocation, node=node, nparallel=nparallel, schemas=schemas,
+            user=user, name_prefix='prestage', process_description='Prestage')

@@ -71,9 +71,6 @@ def startProject(samweb, project, defname=None, station=None, group=None, user=N
     if user: args["username"] = user
     result = samweb.postURL('/startProject', args, compress=False)
     projecturl = result.text.strip()
-    if projecturl.startswith('https'):
-        # prefer to use unencrypted project urls
-        projecturl = samweb.findProject(project, station)
 
     # could look up definition name/snapshot id instead
     rval = {'project':project,'projectURL':projecturl}

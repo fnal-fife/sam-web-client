@@ -1,3 +1,16 @@
+v3_4
+
+Take project username from authentication info unless explicitly overridden
+
+v3_3:
+
+WLCG token auth support
+Add --touch option to prestage-dataset
+
+v3_2:
+
+Fixes for python 3
+
 v3_1:
 
 Remove plain http support; now http only.

@@ -279,11 +279,11 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
         import sys
         write=sys.stdout.write
 
-    if not user:
-        user = samweb.user
-
     project = samweb.startProject(projectname, defname=defname, snapshot_id=snapshot_id, station=station, group=group, user=user)
     write("Started project %s\n" % projectname)
+
+    if not user: # Assign this after starting the project so that the proxy is used server-side to determine the submitters identity
+        user = samweb.user
 
     projecturl = project['projectURL']
     if not process_description:

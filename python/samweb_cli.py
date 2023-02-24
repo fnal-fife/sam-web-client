@@ -1163,6 +1163,8 @@ def main(args=None):
     base_options.add_option('-s','--secure', action="store_true", dest='secure', default=False, help='Ignored for backwards compatibility')
     base_options.add_option('--cert', dest='cert', help='x509 certificate for authentication. If not specified, use $X509_USER_PROXY, $X509_USER_CERT/$X509_USER_KEY or standard grid proxy location')
     base_options.add_option('--key', dest='key', help='x509 key for authentication (defaults to same as certificate)')
+    base_options.add_option('--no-cert-auth', action='store_true', dest='disable_cert_auth', default=False, help="Disable certificate/proxy authentication")
+    base_options.add_option('--no-token-auth', action='store_true', dest='disable_token_auth', default=False, help="Disable token authentication")
     base_options.add_option('--max-timeout', dest='max_timeout', type=int, help='set the max timeout in seconds (After this period even retriable errors will fail. This setting will not interrupt an active connection; use socket-timeout for that.)')
     base_options.add_option('--socket-timeout', dest='socket_timeout', type=int, help='set the socket timeout in seconds (max time for data to be sent or received)')
     base_options.add_option('-r', '--role', dest='role', help='specific role to use for authorization')
@@ -1185,12 +1187,13 @@ def main(args=None):
         print('\n',command_list(), file=sys.stderr)
         return 1
 
+
     # if any commands add options that conflict with the previous set,
     # we'd like them to override the old ones
     parser.set_conflict_handler("resolve")
 
     # set up client
-    samweb = SAMWebClient()
+    samweb = SAMWebClient(disable_cert_auth=options.disable_cert_auth, disable_token_auth=options.disable_token_auth)
     command = cmd(samweb)
 
     usage = "%%prog [base options] %s [command options]" % (args[0])
@@ -1229,6 +1232,9 @@ def main(args=None):
 
     (cmdoptions, args) = parser.parse_args(args[1:])
 
+    # this is a hack, but we're running into optparse limitations here
+    if cmdoptions.disable_cert_auth or cmdoptions.disable_token_auth:
+        parser.error("The --no-cert-auth and --no-token-auth flags must come before the subcommand")
 
     # configure https settings
     cert = options.cert or cmdoptions.cert

@@ -622,8 +622,8 @@ Get the dimensions to create a recovery dataset<br/>
 ***Arguments:***
   1. SAMWeb Instance
   2. projectnameorurl: Project name or URL
-  3. useFileStatus: Use the status of the last file seen by a process (Default: None)
-  4. useProcessStatus: Use the status of the process (Default: None)
+  3. useFileStatus: Use the status of the last file seen by a process (Default: None, Valid: [0|1])
+  4. useProcessStatus: Use the status of the process (Default: None, Valid: [0|1])
 
     def projectRecoveryDimension(samweb, projectnameorurl, useFileStatus=None, useProcessStatus=None)
 

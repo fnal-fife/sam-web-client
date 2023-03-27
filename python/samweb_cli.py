@@ -625,8 +625,8 @@ class projectRecoveryDimensionCmd(ProjectCmdBase):
     name = "project-recovery"
     description = "Display the dimensions for the recovery dataset for a project"
     args = "<project name>"
-    options = [ ("useFileStatus=int", "Use the status of the last file in a process"),
-                ( "useProcessStatus=int", "Use the process status") ]
+    options = [ ("useFileStatus=int", "Use the status of the last file in a process. Valid values [0|1]"),
+                ( "useProcessStatus=int", "Use the process status. Valid values [0|1]") ]
 
     def run(self, options, args):
         projecturl = self._getProjectNameOrUrl(options, args)

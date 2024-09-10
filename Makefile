@@ -8,7 +8,7 @@ version:
 
 .PHONY : pyc
 pyc: clean
-	/usr/bin/python -m compileall python/
+	/usr/bin/python3 -m compileall python/
 
 .PHONY : dist
 dist: all

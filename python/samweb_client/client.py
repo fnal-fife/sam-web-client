@@ -34,7 +34,12 @@ def get_version():
 
 class SAMWebClient(object):
     _experiment = os.environ.get('SAM_EXPERIMENT') or os.environ.get('EXPERIMENT')
-    _host = os.environ.get('SAM_WEB_HOST') or 'samweb.fnal.gov'
+    if _experiment is None:
+        raise ExperimentNotDefined("Experiment is not defined")
+    if _experiment == 'samdev':
+        _host = os.environ.get('SAM_WEB_HOST') or 'samdev.fnal.gov'
+    else:
+        _host = os.environ.get('SAM_WEB_HOST') or 'sam%s.fnal.gov' % _experiment
     _port = os.environ.get('SAM_WEB_PORT') or os.environ.get('SAM_WEB_SSL_PORT') or '8483'
     _baseurl = os.environ.get('SAM_WEB_BASE_URL') or os.environ.get('SAM_WEB_BASE_SSL_URL')
     _group = os.environ.get('SAM_GROUP')

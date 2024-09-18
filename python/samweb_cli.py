@@ -1193,7 +1193,7 @@ def main(args=None):
     parser.set_conflict_handler("resolve")
 
     # set up client
-    samweb = SAMWebClient(disable_cert_auth=options.disable_cert_auth, disable_token_auth=options.disable_token_auth)
+    samweb = SAMWebClient(experiment=options.experiment, disable_cert_auth=options.disable_cert_auth, disable_token_auth=options.disable_token_auth)
     command = cmd(samweb)
 
     usage = "%%prog [base options] %s [command options]" % (args[0])

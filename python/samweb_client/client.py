@@ -34,12 +34,6 @@ def get_version():
 
 class SAMWebClient(object):
     _experiment = os.environ.get('SAM_EXPERIMENT') or os.environ.get('EXPERIMENT')
-    if _experiment is None:
-        raise ExperimentNotDefined("Experiment is not defined")
-    if _experiment == 'samdev':
-        _host = os.environ.get('SAM_WEB_HOST') or 'samdev.fnal.gov'
-    else:
-        _host = os.environ.get('SAM_WEB_HOST') or 'sam%s.fnal.gov' % _experiment
     _port = os.environ.get('SAM_WEB_PORT') or os.environ.get('SAM_WEB_SSL_PORT') or '8483'
     _baseurl = os.environ.get('SAM_WEB_BASE_URL') or os.environ.get('SAM_WEB_BASE_SSL_URL')
     _group = os.environ.get('SAM_GROUP')
@@ -59,6 +53,20 @@ class SAMWebClient(object):
         self.role = None
         timezone = timezone or self._timezone
         if timezone: self.timezone = timezone
+
+        self._host = self.get_sam_host(experiment)
+
+
+    def get_sam_host(self, exp):
+        if exp is None:
+            exp = self._experiment
+        if exp is None:
+            raise ExperimentNotDefined("Experiment is not defined")
+        if exp == 'samdev':
+            host = os.environ.get('SAM_WEB_HOST') or 'samdev.fnal.gov'
+        else:
+            host = os.environ.get('SAM_WEB_HOST') or 'sam%s.fnal.gov' % exp
+        return host
 
     def get_role(self):
         return self._role

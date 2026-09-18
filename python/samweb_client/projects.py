@@ -6,10 +6,11 @@ from samweb_client import json, convert_from_unicode, convert_to_string
 from samweb_client.client import samweb_method, get_version
 from samweb_client.http_client import escape_url_path
 from .exceptions import *
-from six.moves import range
-
-
-from six.moves import filter
+try:
+    from six.moves import range
+    from six.moves import filter
+except:
+    pass
 
 @samweb_method
 def listProjects(samweb, stream=False, **queryCriteria):
@@ -281,6 +282,8 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
 
     project = samweb.startProject(projectname, defname=defname, snapshot_id=snapshot_id, station=station, group=group, user=user)
     write("Started project %s\n" % projectname)
+
+    time.sleep(120)
 
     if not user: # Assign this after starting the project so that the proxy is used server-side to determine the submitters identity
         user = samweb.user

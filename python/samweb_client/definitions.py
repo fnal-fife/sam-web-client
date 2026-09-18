@@ -7,7 +7,10 @@ from samweb_client.http_client import escape_url_path, escape_url_component
 from samweb_client.exceptions import *
 
 
-from six.moves import filter
+try:
+    from six.moves import filter
+except:
+    pass
 
 @samweb_method
 def listDefinitions(samweb, stream=False, **queryCriteria):

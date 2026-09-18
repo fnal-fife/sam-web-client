@@ -1,10 +1,14 @@
 from __future__ import print_function
 
 from __future__ import absolute_import
-from six.moves.urllib.parse import urlencode, quote, quote_plus
-import six.moves.urllib.request, six.moves.urllib.error, six.moves.urllib.parse,six.moves.http_client
-from six.moves.urllib.request import urlopen, Request
-from six.moves.urllib.error import URLError, HTTPError
+try:
+    from six.moves.urllib.parse import urlencode, quote, quote_plus
+    from six.moves.urllib.request import urlopen, Request
+    from six.moves.urllib.error import URLError, HTTPError
+except:
+    from urllib.parse import urlencode, quote, quote_plus
+    from urllib.request import urlopen, Request
+    from urllib.error import URLError, HTTPError
 
 import time
 import os

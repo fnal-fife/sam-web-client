@@ -6,8 +6,11 @@ from samweb_client.http_client import escape_url_path, escape_url_component
 from samweb_client.exceptions import *
 
 
-import six
-from six.moves import filter
+try:
+    import six
+    from six.moves import filter
+except:
+    pass
 
 try:
     from collections import namedtuple

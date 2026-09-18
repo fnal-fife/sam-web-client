@@ -185,7 +185,11 @@ class SAMWebHTTPClient(object):
         version = samweb_client.client.get_version()
         return 'SAMWebClient/%s (%s) python/%s' % (version, os.path.basename(sys.argv[0] or sys.executable), '%d.%d.%d' % sys.version_info[:3])
 
-from six.moves.urllib.parse import quote as escape_url_path
+try:
+    from six.moves.urllib.parse import quote as escape_url_path
+except:
+    from urllib.parse import quote as escape_url_path
+
 def escape_url_component(s):
     return escape_url_path(s, safe='')
 

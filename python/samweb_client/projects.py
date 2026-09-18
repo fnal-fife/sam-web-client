@@ -282,6 +282,8 @@ def runProject(samweb, projectname=None, defname=None, snapshot_id=None, callbac
     project = samweb.startProject(projectname, defname=defname, snapshot_id=snapshot_id, station=station, group=group, user=user)
     write("Started project %s\n" % projectname)
 
+    time.sleep(120)
+
     if not user: # Assign this after starting the project so that the proxy is used server-side to determine the submitters identity
         user = samweb.user
 
